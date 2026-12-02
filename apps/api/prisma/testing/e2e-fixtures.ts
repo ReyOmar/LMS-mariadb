@@ -82,8 +82,8 @@ async function main(): Promise<void> {
                   position: 0,
                   contentHtml: `<p>${JOURNEY.reading}: contenido de prueba.</p>`,
                 },
-                // Un cuestionario es una tarea cuyo título guardado lleva la marca `[QUIZ]`, como lo
-                // crea el constructor de cursos; en pantalla se ve sin ella.
+                // Un cuestionario es una tarea con preguntas. El constructor de cursos, además, guarda
+                // su título con la marca `[QUIZ]`, que en pantalla no se ve.
                 { title: `[QUIZ] ${JOURNEY.quiz.title}`, type: 'ASSIGNMENT', position: 1, quizConfig: storedQuiz() },
                 {
                   title: JOURNEY.assignment,

@@ -7,16 +7,22 @@ import type { Resource } from '@/types/models';
  * la pantalla del alumno, para que todos interpreten igual un mismo recurso.
  */
 
-/** Un cuestionario no tiene tipo propio: es un `ASSIGNMENT` cuyo título lleva esta marca. */
+/** Marca con que el constructor empieza el título guardado de un cuestionario. */
 const QUIZ_MARKER = '[QUIZ]';
 
 /** La marca al principio del título con lo que la separa de él; la API la quita igual. */
 const LEADING_QUIZ_MARKER = /^\[QUIZ\]\s*/;
 
-type IdentifiableResource = Pick<Resource, 'type' | 'title'>;
+type IdentifiableResource = Pick<Resource, 'type' | 'title' | 'quiz' | 'quizConfig'>;
 
+/**
+ * Un cuestionario no tiene tipo propio: es un `ASSIGNMENT` con preguntas (`quiz` en la ficha del
+ * alumno, `quizConfig` en la de quien lo gestiona), que es como lo reconoce la API. Mientras está
+ * bloqueado viaja sin ellas, y entonces lo dice la marca que el constructor pone en su título.
+ */
 export function isQuiz(resource?: IdentifiableResource | null): boolean {
-  return resource?.type === 'ASSIGNMENT' && Boolean(resource.title?.startsWith(QUIZ_MARKER));
+  if (resource?.type !== 'ASSIGNMENT') return false;
+  return Boolean(resource.quiz || resource.quizConfig || resource.title?.startsWith(QUIZ_MARKER));
 }
 
 /** El título con la marca interna puesta, tal y como se guarda. */

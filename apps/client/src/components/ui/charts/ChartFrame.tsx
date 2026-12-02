@@ -13,7 +13,7 @@ import {
 } from 'react';
 import { useCountry } from '@/contexts/CountryContext';
 import { formatNumber } from '@/lib/country';
-import { scaleValue } from './chart-math';
+import { scaleValue, tooltipPosition } from './chart-math';
 
 /** Cifras de ejes y globos escritas como en las tarjetas de la sede: 2.069 en Colombia, 2,069 en México. */
 export function useNumberFormat(): (value: number) => string {
@@ -146,8 +146,9 @@ export interface TooltipRow {
 }
 
 /**
- * El globo con los valores de la marca activa, encima de ella y sin salirse de la gráfica. Manda el
- * valor; el nombre de la serie va al lado, en gris. Cada fila lleva un trazo del color de su serie.
+ * El globo con los valores de la marca activa, encima de ella (`tooltipPosition`): con la marca
+ * arriba del todo sube sobre el título de su tarjeta. Manda el valor; el nombre de la serie va al
+ * lado, en gris. Cada fila lleva un trazo del color de su serie.
  */
 export function ChartTooltip({
   anchor,
@@ -170,9 +171,9 @@ export function ChartTooltip({
   useLayoutEffect(() => {
     const box = ref.current;
     if (!box) return;
-    const left = Math.min(Math.max(anchor.x - box.offsetWidth / 2, 0), Math.max(0, width - box.offsetWidth));
-    const above = anchor.y - box.offsetHeight - 10;
-    setPlace({ left, top: !below && above >= 0 ? above : anchor.y + 12 });
+    setPlace(
+      tooltipPosition({ x: anchor.x, y: anchor.y }, { width: box.offsetWidth, height: box.offsetHeight }, width, below),
+    );
   }, [anchor.x, anchor.y, width, below]);
 
   return (

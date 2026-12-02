@@ -36,8 +36,24 @@ describe('esCuestionario y tituloVisible', () => {
     expect(isQuiz(resource({ type: 'ASSIGNMENT', title: 'Informe de ruta' }))).toBe(false);
   });
 
+  it('lo reconoce por sus preguntas, como la API, aunque el título no lleve la marca', () => {
+    const questions = { allowedAttempts: 0, timeLimitMinutes: 0, questionCount: 3 };
+    // En la ficha del alumno llega su resumen; en la de quien lo gestiona, la configuración.
+    expect(isQuiz(resource({ type: 'ASSIGNMENT', title: 'Normativa', quiz: questions }))).toBe(true);
+    expect(isQuiz(resource({ type: 'ASSIGNMENT', title: 'Normativa', quizConfig: '{"preguntas":[]}' }))).toBe(true);
+    // Bloqueado por el orden viaja sin preguntas: entonces sólo queda la marca.
+    expect(isQuiz(resource({ type: 'ASSIGNMENT', title: '[QUIZ] Normativa', quiz: null, quizConfig: null }))).toBe(
+      true,
+    );
+    // Una tarea de entregar archivo no tiene ni preguntas ni marca.
+    expect(isQuiz(resource({ type: 'ASSIGNMENT', title: 'Informe de ruta', quiz: null, quizConfig: null }))).toBe(
+      false,
+    );
+  });
+
   it('no confunde un texto que empieza igual pero no es tarea', () => {
     expect(isQuiz(resource({ type: 'TEXT', title: '[QUIZ] Normativa' }))).toBe(false);
+    expect(isQuiz(resource({ type: 'TEXT', title: 'Normativa', quizConfig: '{"preguntas":[]}' }))).toBe(false);
   });
 
   it('admite que no haya recurso', () => {

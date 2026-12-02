@@ -11,6 +11,7 @@ import {
   niceStep,
   ringPath,
   scaleValue,
+  tooltipPosition,
   valueAxisWidth,
   valueTicks,
   wrapLabel,
@@ -51,24 +52,32 @@ describe('columnas', () => {
     expect(bands(4, 0, 400).map((band) => band.center)).toEqual([50, 150, 250, 350]);
   });
 
-  it('una barra sola no pasa de 60 px y queda centrada en su categoría', () => {
+  it('una barra sola no pasa de 24 px y queda centrada en su categoría', () => {
     const [bar] = barSlots({ start: 0, width: 400, center: 200 }, 1);
-    expect(bar.width).toBe(60);
+    expect(bar.width).toBe(24);
     expect(bar.x + bar.width / 2).toBeCloseTo(200);
   });
 
-  it('varias barras de una categoría se reparten su ancho útil, separadas y sin montarse', () => {
-    const slots = barSlots({ start: 0, width: 100, center: 50 }, 3);
+  it('las barras de una categoría van juntas, separadas 2 px y centradas como grupo', () => {
+    const slots = barSlots({ start: 0, width: 400, center: 200 }, 2);
+    expect(slots.map((slot) => slot.width)).toEqual([24, 24]);
+    expect(slots[1].x - (slots[0].x + slots[0].width)).toBeCloseTo(2);
+    expect((slots[0].x + slots[1].x + slots[1].width) / 2).toBeCloseTo(200);
+  });
+
+  it('si no caben, se estrechan sin salirse del ancho útil ni montarse', () => {
+    const slots = barSlots({ start: 0, width: 50, center: 25 }, 3);
     for (let i = 1; i < slots.length; i++) {
-      expect(slots[i].x).toBeGreaterThanOrEqual(slots[i - 1].x + slots[i - 1].width + 4 - 1e-9);
+      expect(slots[i].x).toBeGreaterThanOrEqual(slots[i - 1].x + slots[i - 1].width + 2 - 1e-9);
     }
-    expect(slots[0].x).toBeGreaterThanOrEqual(10);
-    expect(slots[2].x + slots[2].width).toBeLessThanOrEqual(90 + 1e-9);
+    expect(slots[0].x).toBeGreaterThanOrEqual(5 - 1e-9);
+    expect(slots[2].x + slots[2].width).toBeLessThanOrEqual(45 + 1e-9);
+    expect(barSlots({ start: 0, width: 50, center: 25 }, 0)).toEqual([]);
   });
 
   it('una columna sin altura no se dibuja y una muy baja no se sale con el redondeo', () => {
-    expect(columnPath(0, 40, 100, 100)).toBe('');
-    expect(columnPath(0, 40, 98, 100)).toContain('Q0,98 2,98');
+    expect(columnPath(0, 24, 100, 100)).toBe('');
+    expect(columnPath(0, 24, 98, 100)).toContain('Q0,98 2,98');
   });
 
   it('sabe qué categoría hay bajo el puntero y cuál es el punto más cercano', () => {
@@ -162,5 +171,27 @@ describe('rótulos', () => {
         30,
       ),
     ).toBe(6);
+  });
+});
+
+describe('globo', () => {
+  const box = { width: 120, height: 50 };
+
+  it('va centrado encima de la marca, a 10 px', () => {
+    expect(tooltipPosition({ x: 200, y: 100 }, box, 400)).toEqual({ left: 140, top: 40 });
+  });
+
+  it('con la marca arriba del todo sube por encima del dibujo: nunca baja a taparla', () => {
+    expect(tooltipPosition({ x: 200, y: 4 }, box, 400)).toEqual({ left: 140, top: -56 });
+  });
+
+  it('va debajo sólo si se pide, para las porciones de la mitad de abajo del anillo', () => {
+    expect(tooltipPosition({ x: 200, y: 150 }, box, 400, true)).toEqual({ left: 140, top: 160 });
+  });
+
+  it('no se sale por los lados, y si es más ancho que la gráfica empieza en su borde', () => {
+    expect(tooltipPosition({ x: 10, y: 100 }, box, 400).left).toBe(0);
+    expect(tooltipPosition({ x: 395, y: 100 }, box, 400).left).toBe(280);
+    expect(tooltipPosition({ x: 50, y: 100 }, box, 100).left).toBe(0);
   });
 });

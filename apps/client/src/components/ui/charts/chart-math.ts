@@ -45,19 +45,26 @@ export function bands(count: number, from: number, to: number): Band[] {
   });
 }
 
+/** Grosor máximo de una barra: finas, y lo que sobra de la categoría queda de aire. */
+export const BAR_MAX_WIDTH = 24;
+/** Hueco entre las barras de una misma categoría, que es lo que las separa (sin bordes). */
+export const BAR_GAP = 2;
+
 /**
- * Las barras de una categoría: cada una en su parte del ancho útil, separadas `gap` px y centradas
- * en ella, con `maxWidth` como mucho para que una sola barra no ocupe toda la gráfica.
+ * Las barras de una categoría, juntas y centradas en ella: se leen como un grupo. Cada una mide
+ * `maxWidth` como mucho y, si no caben, se estrechan para no salirse del ancho útil (el 80 %).
  */
-export function barSlots(band: Band, count: number, maxWidth = 60, gap = 4): { x: number; width: number }[] {
+export function barSlots(
+  band: Band,
+  count: number,
+  maxWidth = BAR_MAX_WIDTH,
+  gap = BAR_GAP,
+): { x: number; width: number }[] {
+  if (count <= 0) return [];
   const usable = band.width * 0.8;
-  const slot = count > 0 ? (usable - gap * (count - 1)) / count : 0;
-  const width = Math.max(1, Math.min(maxWidth, slot));
-  const first = band.start + band.width * 0.1;
-  return Array.from({ length: count }, (_, index) => ({
-    x: first + index * (slot + gap) + (slot - width) / 2,
-    width,
-  }));
+  const width = Math.max(1, Math.min(maxWidth, (usable - gap * (count - 1)) / count));
+  const first = band.center - (count * width + (count - 1) * gap) / 2;
+  return Array.from({ length: count }, (_, index) => ({ x: first + index * (width + gap), width }));
 }
 
 /** De un valor a su altura en la gráfica: `top` es el máximo del eje y `bottom` el cero. */
@@ -70,7 +77,7 @@ export function scaleValue(value: number, max: number, top: number, bottom: numb
  * Columna con las dos esquinas de arriba redondeadas y la base recta, apoyada en `bottom`. Si es
  * más baja que el radio, el redondeo se reduce para no salirse de ella.
  */
-export function columnPath(x: number, width: number, top: number, bottom: number, radius = 6): string {
+export function columnPath(x: number, width: number, top: number, bottom: number, radius = 4): string {
   const height = bottom - top;
   if (height <= 0) return '';
   const r = Math.min(radius, width / 2, height);
@@ -226,6 +233,26 @@ export function labelInterval(labels: string[], spacing: number, charWidth = CHA
 /** Ancho del eje de valores para que quepa su cifra más larga. */
 export function valueAxisWidth(labels: string[], charWidth = CHAR_WIDTH): number {
   return Math.max(...labels.map((label) => label.length), 1) * charWidth + 12;
+}
+
+/** Distancia entre el globo y lo que señala. */
+export const TOOLTIP_GAP = 10;
+
+/**
+ * Dónde va el globo de la marca activa: centrado sobre ella sin salirse de la gráfica por los lados,
+ * y encima aunque así suba por encima del dibujo; debajo sólo si se pide. Nunca baja para hacerse
+ * sitio: con la marca arriba del todo, debajo taparía la marca o la línea que llega a ella.
+ */
+export function tooltipPosition(
+  anchor: Point,
+  box: { width: number; height: number },
+  chartWidth: number,
+  below = false,
+): { left: number; top: number } {
+  return {
+    left: Math.min(Math.max(anchor.x - box.width / 2, 0), Math.max(0, chartWidth - box.width)),
+    top: below ? anchor.y + TOOLTIP_GAP : anchor.y - box.height - TOOLTIP_GAP,
+  };
 }
 
 /** Índice de la categoría bajo `x`, o `null` si queda fuera. */
