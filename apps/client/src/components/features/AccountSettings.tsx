@@ -122,7 +122,7 @@ function FeedbackMessage({ feedback }: { feedback: Feedback }) {
     <p
       ref={box}
       role={feedback.type === 'error' ? 'alert' : 'status'}
-      className={`flex items-start gap-2 rounded-xl border px-4 py-3 text-sm font-medium ${
+      className={`flex scroll-mt-6 items-start gap-2 rounded-xl border px-4 py-3 text-sm font-medium ${
         feedback.type === 'success'
           ? 'border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
           : 'border-destructive/20 bg-destructive/10 text-destructive dark:text-red-400'

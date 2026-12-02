@@ -34,8 +34,9 @@ export function useConversation(onRead: (contactGuid: string) => void) {
     [onRead],
   );
 
+  /** Sólo se avisa del fallo al abrir la conversación: si falla un refresco, se queda lo que se ve. */
   const load = useCallback(
-    async (target: Contact) => {
+    async (target: Contact, reportFailure: boolean) => {
       const isCurrent = loads.start();
       try {
         const { data } = await api.get<Message[]>(`/notifications/messages/${target.guid}`);
@@ -43,7 +44,7 @@ export function useConversation(onRead: (contactGuid: string) => void) {
         setMessages((shown) => mergeConversation(data, shown));
         void markRead(target.guid);
       } catch (failure) {
-        if (isCurrent()) notify.error('No se pudieron cargar los mensajes', errorMessage(failure));
+        if (isCurrent() && reportFailure) notify.error('No se pudieron cargar los mensajes', errorMessage(failure));
       } finally {
         if (isCurrent()) setLoading(false);
       }
@@ -56,7 +57,7 @@ export function useConversation(onRead: (contactGuid: string) => void) {
     setContact(target);
     setMessages([]);
     setLoading(true);
-    void load(target);
+    void load(target, true);
   };
 
   const close = () => {
@@ -69,7 +70,7 @@ export function useConversation(onRead: (contactGuid: string) => void) {
 
   // Lo que se escribió mientras el tiempo real estaba cortado no llegó como aviso.
   useRealtimeReconnect(() => {
-    if (contact) void load(contact);
+    if (contact) void load(contact, false);
   });
 
   /** Un mensaje de la persona con quien se está hablando: se ve al momento y queda leído. */

@@ -35,8 +35,11 @@ export function ResourceEditor({ course, moduleGuid, target }: Props) {
     if (savedGuid) returnTo(savedGuid);
   };
 
+  // Desde 1024 px el editor ocupa el alto de la pantalla y se desplaza dentro de su tarjeta. Por
+  // debajo se desplaza la página: en una ventana de un tercio de pantalla (menos aún con el teclado
+  // abierto) no cabrían el texto ni los desplegables del editor.
   return (
-    <div className="animate-in slide-in-from-bottom-4 duration-700 max-w-4xl mx-auto h-[calc(var(--shell-content-h)-2rem)] flex flex-col py-6">
+    <div className="animate-in slide-in-from-bottom-4 duration-700 max-w-4xl mx-auto min-h-[calc(var(--shell-content-h)-2rem)] lg:h-[calc(var(--shell-content-h)-2rem)] flex flex-col py-6">
       <EditorHeader
         kind={target.kind}
         isNew={!target.resource}
@@ -57,7 +60,11 @@ export function ResourceEditor({ course, moduleGuid, target }: Props) {
             </p>
           </div>
         )}
-        <div className="p-4 sm:p-8 overflow-y-auto flex-1">
+        {/* En sólo lectura no hay campos que enfocar: la zona se enfoca para poder desplazarla con el teclado. */}
+        <div
+          className="p-4 sm:p-8 lg:overflow-y-auto flex-1"
+          {...(readOnly && { tabIndex: 0, role: 'region', 'aria-label': 'Contenido del recurso' })}
+        >
           <ResourceFields kind={target.kind} draft={draft} readOnly={readOnly} />
         </div>
       </div>

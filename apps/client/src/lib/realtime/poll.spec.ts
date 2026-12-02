@@ -1,4 +1,4 @@
-import { pollInterval, spread } from './poll';
+import { pollInterval, resyncDelay, spread } from './poll';
 
 /** Tras un reinicio de la API, cada navegador vuelve en un momento distinto. */
 describe('spread', () => {
@@ -19,5 +19,22 @@ describe('pollInterval', () => {
   it('en segundo plano nunca pregunta más a menudo que cada 30 s', () => {
     expect(pollInterval(4_000, false)).toBe(30_000);
     expect(pollInterval(30_000, false)).toBe(30_000);
+  });
+});
+
+/** Cuándo vuelve cada pantalla a pedir sus datos tras una consulta que respondió. */
+describe('resyncDelay', () => {
+  it('sin fallos ni avisos perdidos, no hace falta', () => {
+    expect(resyncDelay(false, 0)).toBeNull();
+  });
+
+  it('con avisos perdidos y sin fallos (la pestaña dormía), recarga ya', () => {
+    expect(resyncDelay(true, 0)).toBe(0);
+  });
+
+  it('al volver la conexión tras un corte, recarga repartida al azar en 10 s', () => {
+    expect(resyncDelay(false, 1, () => 0)).toBe(0);
+    expect(resyncDelay(false, 3, () => 0.5)).toBe(5_000);
+    expect(resyncDelay(true, 2, () => 0.999)).toBeLessThan(10_000);
   });
 });

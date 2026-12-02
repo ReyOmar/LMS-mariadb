@@ -39,7 +39,7 @@ export function CertificateCard({ certificate, downloading, onOpen, onDownload }
       </div>
 
       <div className="flex flex-1 flex-col gap-3 p-5">
-        <h3 className="text-base font-bold leading-snug">{certificate.courseTitle}</h3>
+        <h2 className="text-base font-bold leading-snug">{certificate.courseTitle}</h2>
         <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[13px] text-muted-foreground">
           <Fact icon={<Calendar />}>{longDate(certificate.completedAt)}</Fact>
           <Fact icon={<Clock />}>{formatHours(certificate.hours)}</Fact>

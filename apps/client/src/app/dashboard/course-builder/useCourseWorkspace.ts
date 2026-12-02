@@ -33,10 +33,10 @@ export function useCourseWorkspace(courseGuid: string, onRemoved: () => void) {
   latest.current = course;
 
   const reload = useCallback(async () => {
+    setError(null);
     try {
       const { data } = await api.get<Course>(`/courses/${courseGuid}/manage`);
       setCourse(data);
-      setError(null);
     } catch (failure) {
       setError(errorMessage(failure, 'No se pudo abrir el curso.'));
     }

@@ -1,5 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
-import * as bcrypt from 'bcryptjs';
+import * as bcrypt from '@node-rs/bcrypt';
 import { randomInt } from 'crypto';
 
 /**
@@ -14,7 +14,14 @@ export const MAX_PASSWORD_LENGTH = 128;
 /** Un símbolo es cualquier carácter que no sea letra, cifra ni espacio: `!`, `#`, `$`, `%`, `¿`… */
 const SYMBOL = /[^\p{L}\p{N}\s]/u;
 
-/** Coste de bcrypt. 10 rondas es el equilibrio habitual entre seguridad y latencia. */
+/**
+ * Coste de bcrypt. 10 rondas es el equilibrio habitual entre seguridad y latencia.
+ *
+ * bcrypt nativo, que calcula en los hilos de apoyo de Node: escrito en JavaScript, cada
+ * comprobación ocupaba unos 70 ms el único hilo que atiende todas las peticiones, y una ola de
+ * entradas (una clase que empieza) dejaba a todo el campus esperando varios segundos. Lee y
+ * escribe el mismo formato, así que las contraseñas ya guardadas siguen valiendo.
+ */
 const BCRYPT_ROUNDS = 10;
 
 /** Lo que le falta a una contraseña para cumplir la política, dicho para el usuario; `null` si la cumple. */
@@ -79,7 +86,7 @@ export function hashPassword(password: string): Promise<string> {
  */
 export function passwordMatches(password: string, hash: string | null): Promise<boolean> {
   if (!hash) return Promise.resolve(false);
-  return bcrypt.compare(password, hash);
+  return bcrypt.verify(password, hash);
 }
 
 /**
@@ -96,5 +103,5 @@ const DECOY_HASH = bcrypt.hashSync('nonexistent-account', BCRYPT_ROUNDS);
  * cuenta pese a que el mensaje de error sea idéntico en ambos casos.
  */
 export async function simulatePasswordCheck(password: string): Promise<void> {
-  await bcrypt.compare(password, DECOY_HASH);
+  await bcrypt.verify(password, DECOY_HASH);
 }

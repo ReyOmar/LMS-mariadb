@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import api, { errorMessage, uploadFile } from '@/lib/api';
 import { fileSizeWarning, type UploadLimit } from '@/lib/upload-limits';
-import { useRealtimeEvent } from '@/contexts/RealtimeContext';
+import { useRealtimeEvent, useRealtimeReconnect } from '@/contexts/RealtimeContext';
 import type { Submission } from '@/types/models';
 import { fileTypeWarning } from './allowed-files';
 
@@ -57,6 +57,8 @@ export function useAssignmentSubmission({ resourceGuid, limit, onFinish, onAcces
   useRealtimeEvent('submission:graded', (data) => {
     if ((data as { assignmentGuid?: string })?.assignmentGuid === resourceGuid) void loadState();
   });
+  // Tras un corte pudo perderse ese aviso: se vuelve a pedir la entrega.
+  useRealtimeReconnect(() => void loadState());
 
   const submit = async (file: File) => {
     // Con una entrega subiendo no se empieza otra: soltar un archivo encima no la sustituye.

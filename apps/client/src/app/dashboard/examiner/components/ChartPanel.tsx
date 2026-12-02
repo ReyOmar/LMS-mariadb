@@ -12,10 +12,10 @@ interface Props {
 export function ChartPanel({ title, icon, emptyMessage, children }: Props) {
   return (
     <div className="bg-card border border-border/50 rounded-2xl p-6 shadow-sm">
-      <h3 className="text-lg font-bold flex items-center gap-2 mb-6">
+      <h2 className="text-lg font-bold flex items-center gap-2 mb-6">
         {icon}
         {title}
-      </h3>
+      </h2>
       <div className="h-[220px] w-full">
         {emptyMessage ? (
           <div className="h-full flex items-center justify-center text-muted-foreground text-sm text-center">

@@ -38,7 +38,7 @@ export function BottomNav({ counters }: { counters: NavCounters }) {
         aria-label="Navegación"
         className="fixed inset-x-0 bottom-0 z-[105] border-t border-border/60 bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
       >
-        <ul className="grid h-[4.25rem] auto-cols-fr grid-flow-col px-1">
+        <ul className="grid h-[var(--bottom-nav-height)] auto-cols-fr grid-flow-col px-1">
           {tabs.map((link) => {
             const active = isActiveLink(link, pathname);
             const Icon = link.icon;

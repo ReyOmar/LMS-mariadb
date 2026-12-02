@@ -1,7 +1,7 @@
 'use client';
 
 import { ReactNode, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { clearSession, readToken, redirectToLogin, type LogoutReason } from '@/lib/api';
+import { readToken, type LogoutReason } from '@/lib/api';
 import { pollEvents } from '@/lib/realtime/poll';
 import {
   CourseEditor,
@@ -26,8 +26,9 @@ interface RealtimeContextType {
   /** Se suscribe a un evento y devuelve la función para darse de baja. */
   subscribe: (event: RealtimeEvent, listener: Listener) => () => void;
   /**
-   * Se suscribe a los momentos en que pudo perderse algún aviso —la API se reinició o la pestaña
-   * estuvo dormida— y devuelve la función para darse de baja.
+   * Se suscribe a los momentos en que hay que volver a pedir los datos —pudo perderse algún aviso
+   * porque la API se reinició o la pestaña estuvo dormida, o vuelve la conexión tras un corte en
+   * el que pudo fallar alguna carga— y devuelve la función para darse de baja.
    */
   onReconnect: (listener: () => void) => () => void;
   /**
@@ -74,7 +75,7 @@ const REASON_TO_LOGOUT: Record<string, LogoutReason> = {
 };
 
 export function RealtimeProvider({ children }: { children: ReactNode }) {
-  const { authenticated } = useSession();
+  const { authenticated, endSession } = useSession();
   const [onlineUsers, setOnlineUsers] = useState<ReadonlySet<string>>(() => new Set());
   const [coursesBeingEdited, setCoursesBeingEdited] = useState<Record<string, CourseEditor>>({});
 
@@ -151,12 +152,6 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  /** La sesión dejó de ser válida: se limpia y se vuelve al login con el motivo. */
-  const forceLogout = useCallback((reason?: string) => {
-    clearSession();
-    redirectToLogin((reason && REASON_TO_LOGOUT[reason]) || 'revoked');
-  }, []);
-
   useEffect(() => {
     const token = readToken();
 
@@ -171,11 +166,13 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
 
     void pollEvents({
       signal: control.signal,
-      // Lo que pasó en ese intervalo no llegará nunca: cada pantalla vuelve a pedir sus datos.
-      onReset: () => reconnectListeners.current.forEach((listener) => listener()),
+      // Lo que pasó en ese intervalo no llegará nunca, o falló: cada pantalla vuelve a pedir sus datos.
+      onResync: () => reconnectListeners.current.forEach((listener) => listener()),
       onMessage: (message) => {
         if (message.event === 'session:revoked') {
-          forceLogout((message.data as { reason?: string })?.reason);
+          // La sesión dejó de ser válida: se vuelve al acceso con el motivo.
+          const reason = (message.data as { reason?: string })?.reason;
+          endSession((reason && REASON_TO_LOGOUT[reason]) || 'revoked');
           return;
         }
         applyInternalState(message);
@@ -189,7 +186,7 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
       currentTimers.forEach((timer) => clearTimeout(timer));
       currentTimers.clear();
     };
-  }, [authenticated, applyInternalState, forceLogout, dispatch]);
+  }, [authenticated, applyInternalState, endSession, dispatch]);
 
   const subscribe = useCallback((event: RealtimeEvent, listener: Listener) => {
     const listenerSet = listeners.current.get(event) ?? new Set<Listener>();
@@ -233,8 +230,8 @@ export function useRealtimeEvent(event: RealtimeEvent, listener: Listener): void
 }
 
 /**
- * Vuelve a cargar los datos de la pantalla cuando pudo perderse algún aviso. Siempre llama a la
- * versión más reciente de `listener`.
+ * Vuelve a cargar los datos de la pantalla cuando pudo perderse algún aviso o vuelve la conexión
+ * tras un corte. Siempre llama a la versión más reciente de `listener`.
  */
 export function useRealtimeReconnect(listener: () => void): void {
   const { onReconnect } = useRealtime();

@@ -14,10 +14,10 @@ export function useCourseCatalog() {
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
+    setError(null);
     try {
       const { data } = await api.get<Course[]>('/courses');
       setCourses(data);
-      setError(null);
     } catch (failure) {
       setError(errorMessage(failure, 'No se pudieron cargar los cursos.'));
     }

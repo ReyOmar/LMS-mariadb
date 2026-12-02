@@ -21,7 +21,7 @@ export function EnrolledStudentsPanel({ enrolled, onUnenroll }: Props) {
           <CheckCircle className="h-4 w-4 text-emerald-500" /> Ya matriculados
         </h3>
         {!enrolled.loading && !enrolled.error && (
-          <span className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-bold px-2.5 py-0.5 rounded-full text-xs">
+          <span className="bg-emerald-500/10 text-emerald-800 dark:text-emerald-400 font-bold px-2.5 py-0.5 rounded-full text-xs">
             {total}
           </span>
         )}

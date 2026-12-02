@@ -1,11 +1,12 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
 import api, { errorMessage } from '@/lib/api';
 import { useAlerts } from '@/contexts/AlertContext';
-import { useRealtime, useRealtimeEvent, useRealtimeReconnect } from '@/contexts/RealtimeContext';
+import { useRealtime } from '@/contexts/RealtimeContext';
 import { useInFlight } from '@/hooks/useInFlight';
+import { useLiveData } from '@/hooks/useLiveData';
 import { USER_ROLE_LABEL } from '@/lib/labels';
+import type { RealtimeEvent } from '@/lib/realtime/events';
 import type { AccessRequest } from '@/types/models';
 
 type Decision = 'approve' | 'reject';
@@ -15,39 +16,24 @@ const DECISION_NOTICE: Record<Decision, [title: string, message: string]> = {
   reject: ['Solicitud rechazada', 'La persona recibirá un correo con la decisión.'],
 };
 
+const EVENTS: readonly RealtimeEvent[] = ['request:new', 'request:resolved'];
+
+async function fetchRequests(): Promise<AccessRequest[]> {
+  const { data } = await api.get<AccessRequest[]>('/auth/access-requests');
+  return Array.isArray(data) ? data : [];
+}
+
 export function useAccessRequests() {
   const { showAlert, showConfirmation } = useAlerts();
   const { publish } = useRealtime();
-  const [requests, setRequests] = useState<AccessRequest[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const pending = useLiveData(fetchRequests, 'No se pudieron cargar las solicitudes.', EVENTS);
   const processing = useInFlight<number>();
-
-  const load = useCallback(async () => {
-    try {
-      const { data } = await api.get<AccessRequest[]>('/auth/access-requests');
-      setRequests(Array.isArray(data) ? data : []);
-      setError(null);
-    } catch (failure) {
-      setError(errorMessage(failure, 'No se pudieron cargar las solicitudes.'));
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
-
-  useRealtimeEvent('request:new', () => void load());
-  useRealtimeEvent('request:resolved', () => void load());
-  useRealtimeReconnect(() => void load());
 
   const resolve = (request: AccessRequest, decision: Decision, reason?: string) =>
     processing.run(request.id, async () => {
       try {
         await api.post(`/auth/access-requests/${request.id}/${decision}`, reason ? { reason } : {});
-        setRequests((pending) => pending.filter((item) => item.id !== request.id));
+        pending.update((requests) => requests.filter((item) => item.id !== request.id));
         // El contador de la barra se pone al día ya, sin esperar al aviso del servidor.
         publish('request:resolved', { id: request.id });
         showAlert.success(...DECISION_NOTICE[decision]);
@@ -67,16 +53,11 @@ export function useAccessRequests() {
     if (confirmed) await resolve(request, 'approve');
   };
 
-  const retry = () => {
-    setLoading(true);
-    void load();
-  };
-
   return {
-    requests,
-    loading,
-    error,
-    retry,
+    requests: pending.data ?? [],
+    loading: pending.loading,
+    error: pending.error,
+    retry: pending.retry,
     isProcessing: processing.has,
     approve,
     reject: (request: AccessRequest, reason: string) => resolve(request, 'reject', reason),

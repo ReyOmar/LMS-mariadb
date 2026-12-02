@@ -5,8 +5,8 @@ import { useRealtime, useRealtimeReconnect } from '@/contexts/RealtimeContext';
 import type { RealtimeEvent } from '@/lib/realtime/events';
 
 /**
- * Refresca la pantalla con cada aviso de `events` y al recuperarse el flujo tras un corte,
- * porque los avisos de ese intervalo se perdieron.
+ * Refresca la pantalla con cada aviso de `events` y al volver la conexión tras un corte, porque
+ * pudieron perderse avisos o fallar la carga.
  *
  * @param events Lista estable (una constante del módulo): cambiarla vuelve a suscribir.
  * @param refresh Se encarga de sus propios errores.

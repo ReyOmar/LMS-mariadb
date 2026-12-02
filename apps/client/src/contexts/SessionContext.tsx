@@ -5,10 +5,12 @@ import api, {
   clearSession,
   discardPersistentSession,
   isSessionRejected,
+  redirectToLogin,
   saveSession,
   readStoredUser,
   readToken,
   sendKeepalive,
+  type LogoutReason,
 } from '@/lib/api';
 import { Country } from '@/lib/country';
 import type { UserRole } from '@/types/models';
@@ -38,6 +40,8 @@ interface CurrentSession {
   ready: boolean;
   login: (token: string, user: SessionUser) => void;
   logout: () => void;
+  /** El servidor ya cerró la sesión: se sale al acceso, que explica el motivo. */
+  endSession: (reason: LogoutReason) => void;
   refreshUser: () => Promise<void>;
 }
 
@@ -129,6 +133,17 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     window.location.href = '/login';
   }, []);
 
+  /**
+   * Salida que no pidió la persona: el servidor ya dio la sesión por terminada (cambió la contraseña,
+   * entró en otro dispositivo…), así que, a diferencia de `logout`, no hace falta avisarle. Al dejar de
+   * pintar el campus se paran el tiempo real y las peticiones de cada pantalla.
+   */
+  const endSession = useCallback((reason: LogoutReason) => {
+    setLoggingOut(true);
+    clearSession();
+    redirectToLogin(reason);
+  }, []);
+
   const value = useMemo<CurrentSession>(
     () => ({
       role: toUiRole(user?.role),
@@ -137,9 +152,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       ready,
       login,
       logout,
+      endSession,
       refreshUser,
     }),
-    [user, ready, login, logout, refreshUser],
+    [user, ready, login, logout, endSession, refreshUser],
   );
 
   if (loggingOut) return <FullScreenLoader message="Cerrando sesión…" />;

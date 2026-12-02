@@ -1,11 +1,25 @@
 'use client';
 
 import { Check, ChevronDown } from 'lucide-react';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { COUNTRIES, Country, COUNTRY_INFO } from '@/lib/country';
 import { useCountry } from '@/contexts/CountryContext';
 import { CountryFlag } from '@/components/ui/CountryFlag';
 import { useDismiss } from '@/hooks/useDismiss';
+
+/** Ancho de la lista de sedes. */
+const LIST_WIDTH_PX = 256;
+/** Lo que, como mínimo, separa la lista del borde de la pantalla: el margen de la portada en el teléfono. */
+const SCREEN_MARGIN_PX = 16;
+
+/**
+ * Cuánto sobresale la lista por la derecha del botón. Se abre alineada con su borde derecho, pero en
+ * el teléfono ese borde queda lejos del de la pantalla (a su derecha van el tema e «Ingresar») y la
+ * lista se saldría por la izquierda: se corre lo justo para quedar dentro.
+ */
+function listOverhang(trigger: HTMLElement): number {
+  return Math.max(0, LIST_WIDTH_PX + SCREEN_MARGIN_PX - trigger.getBoundingClientRect().right);
+}
 
 /**
  * Sede activa y, en las pantallas públicas, el sitio desde el que se cambia.
@@ -20,12 +34,23 @@ import { useDismiss } from '@/hooks/useDismiss';
 export function CountryIndicator({ compact = false, readOnly = false }: { compact?: boolean; readOnly?: boolean }) {
   const { country, selectCountry } = useCountry();
   const [open, setOpen] = useState(false);
+  const [overhang, setOverhang] = useState(0);
   const container = useRef<HTMLDivElement>(null);
   useDismiss(
     container,
     open,
     useCallback(() => setOpen(false), []),
   );
+
+  // Se coloca antes de pintarse, y otra vez si cambia la pantalla (al girar el teléfono).
+  useLayoutEffect(() => {
+    const trigger = container.current;
+    if (!open || !trigger) return;
+    const place = () => setOverhang(listOverhang(trigger));
+    place();
+    window.addEventListener('resize', place);
+    return () => window.removeEventListener('resize', place);
+  }, [open]);
 
   const label = (
     <>
@@ -65,7 +90,10 @@ export function CountryIndicator({ compact = false, readOnly = false }: { compac
       </button>
 
       {open && (
-        <div className="absolute right-0 mt-2 w-64 rounded-2xl border border-border bg-card shadow-xl overflow-hidden z-50">
+        <div
+          className="absolute mt-2 rounded-2xl border border-border bg-card shadow-xl overflow-hidden z-50"
+          style={{ width: LIST_WIDTH_PX, right: -overhang }}
+        >
           <p className="px-4 pt-3 pb-2 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
             Elige tu sede
           </p>

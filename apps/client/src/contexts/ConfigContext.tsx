@@ -7,7 +7,7 @@ import { readLocalJson, writeLocal } from '@/lib/local-storage';
 import { applyTheme } from '@/lib/theme';
 import { setTimeZone } from '@/lib/dates';
 import { useCountry } from './CountryContext';
-import { useRealtimeEvent } from './RealtimeContext';
+import { useRealtimeEvent, useRealtimeReconnect } from './RealtimeContext';
 import { useSession } from './SessionContext';
 
 /**
@@ -96,9 +96,12 @@ export function ConfigProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   /** Sede de la última carga pedida: una respuesta de otra sede que llegue tarde se ignora. */
   const requestedCountry = useRef<Country | null>(null);
+  /** Hay una vista previa sin guardar en el panel de personalización: volver a cargar la desharía. */
+  const previewing = useRef(false);
 
   const load = useCallback(async (target: Country) => {
     requestedCountry.current = target;
+    previewing.current = false;
     setLoading(true);
     setError(null);
 
@@ -142,7 +145,14 @@ export function ConfigProvider({ children }: { children: ReactNode }) {
     writeCache(updated.country, updated);
   });
 
+  // Si pudo perderse ese aviso (la API se reinició, o la pestaña estuvo dormida más de lo que el
+  // servidor guarda los avisos), la configuración se vuelve a pedir, como los datos de cada pantalla.
+  useRealtimeReconnect(() => {
+    if (!previewing.current) void load(country);
+  });
+
   const preview = useCallback((changes: Partial<CountrySettings>) => {
+    previewing.current = true;
     setConfig((prev) => {
       if (!prev) return prev;
       const next = { ...prev, ...changes };

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import api from '@/lib/api';
-import { useRealtimeEvent } from '@/contexts/RealtimeContext';
+import { useRealtimeEvent, useRealtimeReconnect } from '@/contexts/RealtimeContext';
 import type { Role } from '@/contexts/SessionContext';
 
 /**
@@ -50,6 +50,11 @@ export function useNavCounters(role: Role, pathname: string) {
   // servidor lo anuncia y se vuelve a contar.
   useRealtimeEvent('message:new', () => setUnreadMessages((total) => total + 1));
   useRealtimeEvent('message:read', countMessages);
+  // Tras un corte pudo perderse algún aviso: se vuelve a contar todo.
+  useRealtimeReconnect(() => {
+    void countRequests();
+    void countMessages();
+  });
 
   return { requests: pendingRequests, messages: unreadMessages };
 }

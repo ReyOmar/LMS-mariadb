@@ -12,10 +12,10 @@ interface Props {
 export function EditorSection({ icon: Icon, title, optional = false, children }: Props) {
   return (
     <div className="border border-border/50 rounded-xl p-5 bg-muted/5 space-y-4">
-      <h3 className="font-bold text-sm text-muted-foreground uppercase tracking-wider flex items-center gap-2">
+      <h2 className="font-bold text-sm text-muted-foreground uppercase tracking-wider flex items-center gap-2">
         <Icon className="h-4 w-4" /> {title}
         {optional && <span className="text-xs font-normal lowercase tracking-normal">(opcional)</span>}
-      </h3>
+      </h2>
       {children}
     </div>
   );

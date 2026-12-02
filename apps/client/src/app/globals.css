@@ -325,14 +325,22 @@ html {
   --shell-content-h: calc(
     100dvh - var(--shell-header) - env(safe-area-inset-top) - var(--shell-pad-top) - var(--shell-pad-bottom)
   );
+  /* Alto de la barra de navegación del teléfono, y lo que ocupa abajo: nada donde no se muestra. */
+  --bottom-nav-height: 4.25rem;
+  --bottom-nav-space: 0px;
+  /* Hasta dónde llega lo que está fijo abajo: la barra de navegación o, si se ve, el aviso de
+     almacenamiento, que la tapa. Lo que flota (barra de guardado, botones) va por encima. */
+  --floating-bottom: max(var(--bottom-nav-space), var(--storage-notice-space, 0px));
 }
 
 @media (max-width: 1023.98px) {
   :root {
     --shell-header: 3.5rem;
     --shell-pad-top: 1.25rem;
-    /* La barra inferior mide 4.25rem más el borde seguro del teléfono; se deja aire por encima. */
-    --shell-pad-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+    /* La barra con su borde y el borde seguro del teléfono (la barra de inicio del iPhone). */
+    --bottom-nav-space: calc(var(--bottom-nav-height) + 1px + env(safe-area-inset-bottom));
+    /* Lo último de la página queda por encima de la barra, con aire. */
+    --shell-pad-bottom: calc(var(--bottom-nav-space) + 1.25rem);
   }
 }
 
@@ -425,6 +433,35 @@ input[type='password']::-ms-clear {
 }
 .ql-snow .ql-picker-item.ql-selected {
   @apply !text-primary !font-bold;
+}
+/* Quill escribe en inglés, desde su hoja de estilos, los estilos de texto y el cuadro de los enlaces.
+   Una clase más que en sus reglas basta para ganarles sin `!important`, aunque su hoja cargue después. */
+.ql-toolbar.ql-snow .ql-picker.ql-header .ql-picker-label[data-value='1']::before,
+.ql-toolbar.ql-snow .ql-picker.ql-header .ql-picker-item[data-value='1']::before {
+  content: 'Título 1';
+}
+.ql-toolbar.ql-snow .ql-picker.ql-header .ql-picker-label[data-value='2']::before,
+.ql-toolbar.ql-snow .ql-picker.ql-header .ql-picker-item[data-value='2']::before {
+  content: 'Título 2';
+}
+.ql-toolbar.ql-snow .ql-picker.ql-header .ql-picker-label[data-value='3']::before,
+.ql-toolbar.ql-snow .ql-picker.ql-header .ql-picker-item[data-value='3']::before {
+  content: 'Título 3';
+}
+.ql-container.ql-snow .ql-tooltip::before {
+  content: 'Enlace:';
+}
+.ql-container.ql-snow .ql-tooltip[data-mode='link']::before {
+  content: 'Escribe el enlace:';
+}
+.ql-container.ql-snow .ql-tooltip a.ql-action::after {
+  content: 'Editar';
+}
+.ql-container.ql-snow .ql-tooltip.ql-editing a.ql-action::after {
+  content: 'Guardar';
+}
+.ql-container.ql-snow .ql-tooltip a.ql-remove::before {
+  content: 'Quitar';
 }
 
 /* ═══════════════════════════════════════════════════════════

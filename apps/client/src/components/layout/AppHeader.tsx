@@ -29,35 +29,39 @@ export function AppHeader({ counters }: { counters: NavCounters }) {
   const { tabs, more } = NAVIGATION[role];
 
   return (
-    <header className="sticky top-0 z-[110] border-b border-border/60 bg-card/90 pt-[env(safe-area-inset-top)] backdrop-blur-md">
-      <div className="mx-auto flex h-[var(--shell-header)] max-w-7xl items-center gap-2 px-4 sm:px-6 lg:gap-3 lg:px-8">
-        <Brand />
+    <>
+      <header className="sticky top-0 z-[110] border-b border-border/60 bg-card/90 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+        <div className="mx-auto flex h-[var(--shell-header)] max-w-7xl items-center gap-2 px-4 sm:px-6 lg:gap-3 lg:px-8">
+          <Brand />
 
-        <nav aria-label="Secciones" className="ml-2 hidden shrink-0 items-center gap-1 lg:flex xl:ml-5">
-          {tabs.map((link) => (
-            <TabLink
-              key={link.href}
-              link={link}
-              active={isActiveLink(link, pathname)}
-              count={link.counter ? counters[link.counter] : 0}
-            />
-          ))}
-          {more.length > 0 && <MoreMenu sections={more} pathname={pathname} active={isWithin(more, pathname)} />}
-        </nav>
+          <nav aria-label="Secciones" className="ml-2 hidden shrink-0 items-center gap-1 lg:flex xl:ml-5">
+            {tabs.map((link) => (
+              <TabLink
+                key={link.href}
+                link={link}
+                active={isActiveLink(link, pathname)}
+                count={link.counter ? counters[link.counter] : 0}
+              />
+            ))}
+            {more.length > 0 && <MoreMenu sections={more} pathname={pathname} active={isWithin(more, pathname)} />}
+          </nav>
 
-        <span className="flex-1" />
+          <span className="flex-1" />
 
-        <div className="hidden xl:block">
-          <CountryIndicator readOnly />
+          <div className="hidden xl:block">
+            <CountryIndicator readOnly />
+          </div>
+          <NotificationCenter />
+          {/* El tema se cambia sólo aquí, en el ordenador y en el teléfono: siempre a la vista. */}
+          <ThemeToggle />
+          <AccountMenu pathname={pathname} onOpenSettings={() => setSettingsOpen(true)} />
         </div>
-        <NotificationCenter />
-        {/* El tema se cambia sólo aquí, en el ordenador y en el teléfono: siempre a la vista. */}
-        <ThemeToggle />
-        <AccountMenu pathname={pathname} onOpenSettings={() => setSettingsOpen(true)} />
-      </div>
+      </header>
 
+      {/* Fuera de la barra: su desenfoque (`backdrop-filter`) encerraría la ventana, que es fija, en
+          el alto de la barra, y saldría cortada. */}
       <AccountSettings open={settingsOpen} onClose={() => setSettingsOpen(false)} />
-    </header>
+    </>
   );
 }
 
@@ -144,6 +148,7 @@ function AccountMenu({ pathname, onOpenSettings }: { pathname: string; onOpenSet
   const { role, user, logout } = useSession();
   const [open, setOpen] = useState(false);
   const container = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
   const close = useCallback(() => setOpen(false), []);
   useDismiss(container, open, close);
   useEffect(close, [pathname, close]);
@@ -153,6 +158,7 @@ function AccountMenu({ pathname, onOpenSettings }: { pathname: string; onOpenSet
   return (
     <div className="relative" ref={container}>
       <button
+        ref={trigger}
         type="button"
         onClick={() => setOpen((current) => !current)}
         aria-expanded={open}
@@ -182,6 +188,9 @@ function AccountMenu({ pathname, onOpenSettings }: { pathname: string; onOpenSet
             type="button"
             onClick={() => {
               close();
+              // El menú desaparece al abrir «Mi cuenta»: con el foco en el botón de la cuenta, la
+              // ventana lo devuelve ahí al cerrarse en lugar de perderlo.
+              trigger.current?.focus();
               onOpenSettings();
             }}
             className="flex w-full items-center gap-3 px-4 py-3 text-sm font-medium transition-colors hover:bg-muted/60"

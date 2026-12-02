@@ -46,11 +46,11 @@ export function CourseOutline({
 
   return (
     <>
-      {/* Por encima del aviso de almacenamiento mientras se ve: ocupa el borde de abajo en el móvil. */}
+      {/* Por encima de la barra de navegación del teléfono y, mientras se ve, del aviso de almacenamiento. */}
       <button
         type="button"
         onClick={() => setVisible((current) => !current)}
-        className="lg:hidden fixed bottom-[calc(5rem+var(--storage-notice-space,0px))] right-4 z-30 h-12 w-12 bg-primary text-primary-foreground rounded-full shadow-xl flex items-center justify-center hover:bg-primary/90 transition-all active:scale-95"
+        className="lg:hidden fixed bottom-[calc(var(--floating-bottom)+0.75rem)] right-4 z-30 h-12 w-12 bg-primary text-primary-foreground rounded-full shadow-xl flex items-center justify-center hover:bg-primary/90 transition-all active:scale-95"
         title="Temario del curso"
         aria-label="Temario del curso"
       >

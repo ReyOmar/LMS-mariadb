@@ -154,11 +154,14 @@ export function useCourseContent(courseId: string) {
   return {
     course,
     progress,
-    loadError,
+    // Tras un corte, en cuanto llega lo que faltaba deja de contar el fallo de la primera carga.
+    loadError: course && progress ? null : loadError,
     leaving,
+    // Sólo lo que falta: también se reintenta solo (`LoadFailed`), y lo que ya se ve avisaría si fallara.
     retry: () => {
       setLoadError(null);
-      loadAll();
+      if (!course) void loadCourse();
+      if (!progress) void loadProgress();
     },
     reload: loadAll,
     refreshProgress: loadProgress,

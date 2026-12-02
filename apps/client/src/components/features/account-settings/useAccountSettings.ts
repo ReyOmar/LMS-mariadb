@@ -14,7 +14,7 @@ export interface Feedback {
 
 /** Los datos de «Mi cuenta», su guardado y la foto de perfil, con el aviso de cada resultado. */
 export function useAccountSettings(user: SessionUser, onClose: () => void) {
-  const { refreshUser } = useSession();
+  const { refreshUser, endSession } = useSession();
   const { notify } = useAlerts();
   const [form, setForm] = useState<SettingsForm>({
     firstName: user.firstName,
@@ -46,11 +46,11 @@ export function useAccountSettings(user: SessionUser, onClose: () => void) {
         ...(changesPassword ? { currentPassword: form.currentPassword, newPassword: form.newPassword } : {}),
       });
 
-      // Cambiar la contraseña cierra la sesión: el servidor revoca el token y la siguiente
-      // petición devolverá al login. La ventana se queda abierta con el aviso, porque hay
-      // que leerlo: cerrarla dejaría al usuario mirando una pantalla que va a expulsarlo.
+      // Cambiar la contraseña cierra la sesión: el servidor revoca el token. Se sale ya al acceso,
+      // que explica el motivo y pide entrar con la nueva; cualquier otra petición se encontraría la
+      // sesión cerrada y la daría por retirada.
       if (changesPassword) {
-        setFeedback({ type: 'success', text: 'Contraseña actualizada. Vuelve a iniciar sesión con la nueva.' });
+        endSession('password');
         return;
       }
 

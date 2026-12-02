@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import api from '@/lib/api';
 import { useSession } from '@/contexts/SessionContext';
-import { useRealtimeEvent } from '@/contexts/RealtimeContext';
+import { useRealtimeEvent, useRealtimeReconnect } from '@/contexts/RealtimeContext';
 import type { Notification } from '@/types/models';
 
 /** Cuántos avisos se piden y se conservan en el panel. */
@@ -46,6 +46,8 @@ export function useNotifications() {
 
   // Leer una conversación marca como leídos los avisos de sus mensajes.
   useRealtimeEvent('message:read', () => void loadNotifications());
+  // Tras un corte pudo perderse algún aviso: se vuelve a pedir la lista.
+  useRealtimeReconnect(() => void loadNotifications());
 
   /** Abrir el panel equivale a leer los avisos: se marcan todos de una vez. */
   const markAllRead = () => {

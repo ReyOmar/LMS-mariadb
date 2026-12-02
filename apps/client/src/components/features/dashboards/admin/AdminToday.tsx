@@ -12,6 +12,7 @@ import { formatScoreValue, MAX_SCORE } from '@/lib/grading';
 import { USER_ROLE_LABEL } from '@/lib/labels';
 import { plural } from '@/lib/text';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { LoadFailed } from '@/components/ui/LoadFailed';
 import { PageLoader } from '@/components/ui/PageLoader';
 import { useAccessRequests } from '@/app/dashboard/admin/access-requests/useAccessRequests';
 import { RejectRequestDialog } from '@/app/dashboard/admin/access-requests/components/RejectRequestDialog';
@@ -47,7 +48,7 @@ const INTEGRATIONS = '/dashboard/admin/integrations';
 export function AdminToday() {
   const { user } = useSession();
   const { country } = useCountry();
-  const { stats, loading } = useAdminDashboard();
+  const summary = useAdminDashboard();
   const access = useAccessRequests();
   const integrations = useLiveData(
     fetchIntegrationClients,
@@ -56,7 +57,17 @@ export function AdminToday() {
   );
   const [rejecting, setRejecting] = useState<AccessRequest | null>(null);
 
-  if (loading || access.loading) return <PageLoader message="Cargando tu día…" />;
+  // Sin las cifras o sin las solicitudes, «todo resuelto» podría no ser cierto: se dice que falló.
+  const failure = summary.error ?? access.error;
+  if (failure) {
+    const retry = () => {
+      if (summary.error) summary.retry();
+      if (access.error) access.retry();
+    };
+    return <LoadFailed message={failure} onRetry={retry} />;
+  }
+  const stats = summary.data;
+  if (!stats || access.loading) return <PageLoader message="Cargando tu día…" />;
 
   const count = (value: number) => formatNumber(value, country);
   const failing = (integrations.data ?? []).filter((client) => client.noticeError);
@@ -77,7 +88,7 @@ export function AdminToday() {
         }
       />
 
-      {stats && <Figures stats={stats} count={count} />}
+      <Figures stats={stats} count={count} />
 
       <TodayLayout
         main={
@@ -139,13 +150,13 @@ export function AdminToday() {
               )}
             </AgendaSection>
 
-            {stats && <ThisWeek days={stats.weeklyActivity} count={count} />}
+            <ThisWeek days={stats.weeklyActivity} count={count} />
           </>
         }
         side={
           <>
-            {stats && <EnrollmentsPanel stats={stats} count={count} />}
-            {stats && <RecentEventsPanel events={stats.recentEvents} />}
+            <EnrollmentsPanel stats={stats} count={count} />
+            <RecentEventsPanel events={stats.recentEvents} />
             {integrations.data && integrations.data.length > 0 && <IntegrationsPanel clients={integrations.data} />}
           </>
         }

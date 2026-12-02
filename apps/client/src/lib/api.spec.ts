@@ -12,6 +12,7 @@ import {
   retryAfterSeconds,
   safeNextPath,
   saveSession,
+  sentWithCurrentSession,
 } from './api';
 
 /**
@@ -93,6 +94,35 @@ describe('isSessionRejected', () => {
   it('quedarse sin conexión tampoco', () => {
     expect(isSessionRejected(new AxiosError('Network Error', 'ERR_NETWORK'))).toBe(false);
     expect(isSessionRejected(new Error('otra cosa'))).toBe(false);
+  });
+});
+
+/** Un 401 de una petición que salió con esa sesión, o sin ninguna. */
+function rejectedWith(token: string | null): AxiosError {
+  const config = { headers: new AxiosHeaders(token ? { Authorization: `Bearer ${token}` } : {}) };
+  const response = { status: 401, statusText: '', data: {}, headers: {}, config };
+  return new AxiosError('Request failed', 'ERR_BAD_REQUEST', config, null, response);
+}
+
+/**
+ * Al cambiar la contraseña la pestaña cierra su sesión y va al acceso con el motivo. Un sondeo que ya
+ * iba en camino vuelve después con un 401, y no puede cambiar ese motivo por «tu acceso fue retirado».
+ */
+describe('sentWithCurrentSession', () => {
+  it('el 401 de la sesión que hay en la pestaña cuenta', () => {
+    expect(sentWithCurrentSession(rejectedWith('actual'), 'actual')).toBe(true);
+  });
+
+  it('el de una sesión que la pestaña ya cerró, no', () => {
+    expect(sentWithCurrentSession(rejectedWith('cerrada'), null)).toBe(false);
+  });
+
+  it('ni el de una anterior a la que tiene ahora', () => {
+    expect(sentWithCurrentSession(rejectedWith('anterior'), 'nueva')).toBe(false);
+  });
+
+  it('sin sesión, el de una petición sin sesión sí cuenta', () => {
+    expect(sentWithCurrentSession(rejectedWith(null), null)).toBe(true);
   });
 });
 

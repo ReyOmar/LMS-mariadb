@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { Award, BookOpen, Clock, Lock, Play, Wrench, Zap } from 'lucide-react';
 import { useCountry } from '@/contexts/CountryContext';
+import { useSession } from '@/contexts/SessionContext';
 import { formatNumber } from '@/lib/country';
 import { longDate, studyTime } from '@/lib/dates';
 import { formatScore } from '@/lib/grading';
@@ -10,6 +11,7 @@ import { displayTitle } from '@/lib/resources';
 import { plural } from '@/lib/text';
 import { resourceLabel } from '@/components/resources/ResourceTarget';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { LoadFailed } from '@/components/ui/LoadFailed';
 import { PageLoader } from '@/components/ui/PageLoader';
 import type { Certificate, Course } from '@/types/models';
 import {
@@ -30,13 +32,22 @@ import { useStudentDashboard } from './useStudentDashboard';
 
 /** «Hoy» del estudiante: lo que toca para avanzar en su curso, sus otros cursos y su semana. */
 export function StudentToday() {
-  const { user, courses, metrics, latestCertificate, loading } = useStudentDashboard();
+  const { user } = useSession();
+  const dashboard = useStudentDashboard();
+  const courses = dashboard.data?.courses ?? [];
   const summary = summarizeCourses(courses);
   const steps = useCourseSteps(summary.current);
   const week = useStudyWeek(user?.guid);
 
-  if (loading) return <PageLoader message="Cargando tu día…" />;
+  if (!dashboard.data) {
+    return dashboard.error ? (
+      <LoadFailed message={dashboard.error} onRetry={dashboard.retry} />
+    ) : (
+      <PageLoader message="Cargando tu día…" />
+    );
+  }
 
+  const { metrics, latestCertificate } = dashboard.data;
   const others = courses.filter((course) => course.guid !== summary.current?.guid && !course.completedAt);
 
   return (
@@ -89,7 +100,7 @@ export function StudentToday() {
               days={week?.days ?? null}
               weekMinutes={week?.weekMinutes ?? 0}
               streak={week?.streak ?? 0}
-              hours={metrics?.totalHoursSpent ?? 0}
+              hours={metrics.totalHoursSpent}
             />
             {courses.length > 0 && <CoursesPanel courses={courses} />}
             {latestCertificate && <AchievementPanel certificate={latestCertificate} />}

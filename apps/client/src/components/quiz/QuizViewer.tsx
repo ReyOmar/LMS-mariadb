@@ -91,22 +91,29 @@ export default function QuizViewer({
 
   // ── Carga ──────────────────────────────────────────────────────────────
 
-  const loadState = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const { data } = await api.get<QuizState>(`/courses/quiz/${resourceGuid}/status`);
-      setStatus(data);
-      return data;
-    } catch (failure) {
-      if (!onAccessErrorRef.current?.(failure, 'No se pudo abrir el cuestionario')) {
-        setError(errorMessage(failure, 'No se pudo cargar el cuestionario.'));
+  /** Un refresco (`refreshing`) no tapa lo que se ve con el indicador de carga ni lo cambia por un error. */
+  const loadState = useCallback(
+    async (refreshing = false) => {
+      if (!refreshing) {
+        setLoading(true);
+        setError(null);
       }
-      return null;
-    } finally {
-      setLoading(false);
-    }
-  }, [resourceGuid]);
+      try {
+        const { data } = await api.get<QuizState>(`/courses/quiz/${resourceGuid}/status`);
+        setStatus(data);
+        setError(null);
+        return data;
+      } catch (failure) {
+        if (!onAccessErrorRef.current?.(failure, 'No se pudo abrir el cuestionario') && !refreshing) {
+          setError(errorMessage(failure, 'No se pudo cargar el cuestionario.'));
+        }
+        return null;
+      } finally {
+        setLoading(false);
+      }
+    },
+    [resourceGuid],
+  );
 
   useEffect(() => {
     void loadState().then((data) => {
@@ -123,9 +130,10 @@ export default function QuizViewer({
 
   // El examinador puede conceder otro intento mientras el alumno mira el «has agotado tus
   // intentos», y el aviso se pierde si el tiempo real estaba cortado. Con un intento o su
-  // resultado en pantalla no se recarga: se taparían con el indicador de carga.
+  // resultado en pantalla no se recarga: cambiaría lo que el alumno está haciendo o leyendo.
+  // Sin estado (falló la primera carga), se vuelve a intentar con el indicador de carga.
   const refreshIdleState = () => {
-    if (!inProgress && !result) void loadState();
+    if (!inProgress && !result) void loadState(status !== null);
   };
   useRealtimeEvent('quiz:attempt-enabled', (data) => {
     if ((data as { resourceGuid?: string })?.resourceGuid === resourceGuid) refreshIdleState();

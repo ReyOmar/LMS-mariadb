@@ -110,6 +110,10 @@ export function discardPersistentSession(): void {
 function handleExpiredSession(error: AxiosError<{ message?: string }>): void {
   if (typeof window === 'undefined') return;
 
+  // La pestaña ya cerró esa sesión (al cambiar la contraseña, por ejemplo) o tiene otra: quien la
+  // cerró ya lleva al acceso con su motivo, y una respuesta que llega tarde no debe cambiarlo.
+  if (!sentWithCurrentSession(error)) return;
+
   const pathname = window.location.pathname;
   if (pathname.startsWith('/login')) return;
 
@@ -121,6 +125,15 @@ function handleExpiredSession(error: AxiosError<{ message?: string }>): void {
   const message = (error.response?.data?.message ?? '').toLowerCase();
   const match = LOGOUT_REASONS.find((entry) => entry.signals.some((signal) => message.includes(signal)));
   redirectToLogin(match?.reason ?? 'expired');
+}
+
+/**
+ * Si una petición salió con la sesión que la pestaña tiene ahora, o sin sesión si no tiene ninguna:
+ * sólo entonces su 401 dice algo de la sesión actual.
+ */
+export function sentWithCurrentSession(error: AxiosError, current: string | null = readToken()): boolean {
+  const sent = error.config?.headers?.Authorization ?? null;
+  return sent === (current ? `Bearer ${current}` : null);
 }
 
 /**

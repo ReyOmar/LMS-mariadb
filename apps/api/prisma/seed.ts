@@ -1,6 +1,6 @@
 import { Country, PrismaClient } from '@prisma/client';
 import { PrismaMariaDb } from '@prisma/adapter-mariadb';
-import * as bcrypt from 'bcryptjs';
+import * as bcrypt from '@node-rs/bcrypt';
 import * as crypto from 'crypto';
 import { EMAIL_TEMPLATES } from './email-templates';
 

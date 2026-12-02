@@ -18,10 +18,20 @@ const HIDDEN_INTERVAL_MS = 30_000;
 /** Espera tras un fallo, que se dobla en cada uno hasta este tope. */
 const MAX_RETRY_MS = 30_000;
 
+/**
+ * Plazo en el que se reparten al azar las recargas de las pantallas al volver la conexión. Con
+ * 400 personas conectadas y la API reiniciándose, recargar todas en el acto dejaba durante unos
+ * segundos las respuestas más lentas (el 5 %) en unos 6 s; repartidas en 10 s, en unos 2 s.
+ */
+const RESYNC_SPREAD_MS = 10_000;
+
 interface PollOptions {
   onMessage: (message: RealtimeMessage) => void;
-  /** Pudo perderse algún aviso: cada pantalla tiene que volver a pedir sus datos. */
-  onReset: () => void;
+  /**
+   * Cada pantalla tiene que volver a pedir sus datos: pudo perderse algún aviso o, tras un corte,
+   * fallar alguna carga.
+   */
+  onResync: () => void;
   signal: AbortSignal;
 }
 
@@ -33,17 +43,26 @@ interface PollOptions {
  * con la misma marca, así que tras un corte breve llega lo que pasó mientras tanto. Una sesión
  * que ya no vale la atiende `api`, que lleva al login con el motivo.
  */
-export async function pollEvents({ onMessage, onReset, signal }: PollOptions): Promise<void> {
+export async function pollEvents({ onMessage, onResync, signal }: PollOptions): Promise<void> {
   let cursor: number | null = null;
   let serverInterval = 0;
   let failures = 0;
+  /** La recarga ya prevista: cubre cualquier otra que se pida mientras tanto. */
+  let resync: ReturnType<typeof setTimeout> | undefined;
+  signal.addEventListener('abort', () => clearTimeout(resync), { once: true });
 
   while (!signal.aborted) {
     try {
       const params = cursor === null ? undefined : { after: cursor };
       const batch: EventBatch = (await api.get<EventBatch>('/realtime/events', { params, signal })).data;
+      const delay = resyncDelay(batch.reset, failures);
       failures = 0;
-      if (batch.reset) onReset();
+      if (delay !== null && resync === undefined) {
+        resync = setTimeout(() => {
+          resync = undefined;
+          onResync();
+        }, delay);
+      }
       cursor = batch.cursor;
       serverInterval = batch.next;
       batch.events.forEach(onMessage);
@@ -76,12 +95,27 @@ export function spread(delay: number, random: () => number = Math.random): numbe
   return delay / 2 + random() * (delay / 2);
 }
 
-/** Espera `ms`, o menos si la pestaña vuelve a estar a la vista o se aborta la señal. */
+/**
+ * Cuánto esperar, tras una consulta que respondió, para que cada pantalla vuelva a pedir sus datos;
+ * `null` si no hace falta.
+ *
+ * - Tras uno o más fallos vuelve la conexión: lo que falló durante el corte se reintenta solo. Si
+ *   fue la API la que cayó, vuelven a la vez todos los navegadores, así que se reparte al azar.
+ * - Sin fallos, `reset` es que la pestaña estuvo dormida y se perdieron avisos: se recarga ya,
+ *   porque es cuando la persona vuelve a mirarla.
+ */
+export function resyncDelay(reset: boolean, failures: number, random: () => number = Math.random): number | null {
+  if (failures > 0) return random() * RESYNC_SPREAD_MS;
+  return reset ? 0 : null;
+}
+
+/** Espera `ms`, o menos si la pestaña vuelve a estar a la vista, vuelve la red o se aborta la señal. */
 function pause(ms: number, signal: AbortSignal): Promise<void> {
   return new Promise((resolve) => {
     const done = () => {
       clearTimeout(timer);
       document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('online', done);
       signal.removeEventListener('abort', done);
       resolve();
     };
@@ -90,6 +124,7 @@ function pause(ms: number, signal: AbortSignal): Promise<void> {
     };
     const timer = setTimeout(done, ms);
     document.addEventListener('visibilitychange', onVisibilityChange);
+    window.addEventListener('online', done);
     signal.addEventListener('abort', done, { once: true });
   });
 }
