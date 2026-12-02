@@ -12,11 +12,19 @@ const CELEBRATION_DELAY_MS = 1000;
 /**
  * El certificado que cerró la vuelta actual, o `null` si sigue en curso o no se pudo saber. Lo dice la
  * matrícula (`completedAt`): un certificado de una vuelta anterior no cierra el curso que se repite.
+ *
+ * @param completedAt Lo que dijo la ficha del curso al abrirlo; sin él, se pregunta.
  */
-async function closedRound(courseGuid: string): Promise<{ certificateGuid: string | null } | null> {
+async function closedRound(
+  courseGuid: string,
+  completedAt?: string | null,
+): Promise<{ certificateGuid: string | null } | null> {
   try {
-    const { data: courses } = await api.get<Course[]>('/courses');
-    if (!courses.find((course) => course.guid === courseGuid)?.completedAt) return null;
+    const finished =
+      completedAt !== undefined
+        ? completedAt
+        : (await api.get<Course[]>('/courses')).data.find((course) => course.guid === courseGuid)?.completedAt;
+    if (!finished) return null;
 
     // Llegan del más reciente al más antiguo: el primero de este curso es el de esta vuelta.
     const { data: certificates } = await api.get<Certificate[]>('/certificates');
@@ -27,6 +35,11 @@ async function closedRound(courseGuid: string): Promise<{ certificateGuid: strin
 }
 
 interface RoundSignals {
+  /**
+   * Cuándo terminó la vuelta, según la ficha del curso con que se abrió: con ella, abrir un curso
+   * sin terminar no pide nada más. Sin definir si la ficha no lo dice.
+   */
+  completedAt?: string | null;
   /** Todo está completado: el servidor pudo cerrar ya la vuelta. `null` mientras carga el avance. */
   pathCompleted: boolean | null;
   /** El alumno hizo todo lo suyo y sólo faltan notas. */
@@ -38,23 +51,29 @@ interface RoundSignals {
 /** En qué punto está la vuelta del alumno (ver `course-round.ts`) y el certificado que la cerró. */
 export function useCourseRound(
   courseGuid: string,
-  { pathCompleted, onlyAwaitingGrades, quizInProgress }: RoundSignals,
+  { completedAt, pathCompleted, onlyAwaitingGrades, quizInProgress }: RoundSignals,
 ) {
   const [round, dispatch] = useReducer(roundReducer, INITIAL_ROUND);
   const [certificateGuid, setCertificateGuid] = useState<string | null>(null);
 
-  const checkRound = useCallback(async () => {
-    const closed = await closedRound(courseGuid);
-    if (closed?.certificateGuid) setCertificateGuid(closed.certificateGuid);
-    dispatch({ type: 'checked', finished: closed !== null });
-  }, [courseGuid]);
+  /** @param known Lo que ya se sabe de la vuelta; sin él, se pregunta al servidor. */
+  const checkRound = useCallback(
+    async (known?: string | null) => {
+      const closed = await closedRound(courseGuid, known);
+      if (closed?.certificateGuid) setCertificateGuid(closed.certificateGuid);
+      dispatch({ type: 'checked', finished: closed !== null });
+    },
+    [courseGuid],
+  );
 
+  // Al abrir el curso vale lo que trae su ficha; después, la vuelta pudo cerrarse y se pregunta.
   const asked = useRef(false);
   useEffect(() => {
     if (pathCompleted === null) return;
-    if (shouldAskRound(!asked.current, pathCompleted)) void checkRound();
+    const opening = !asked.current;
+    if (shouldAskRound(opening, pathCompleted)) void checkRound(opening ? completedAt : undefined);
     asked.current = true;
-  }, [pathCompleted, checkRound]);
+  }, [pathCompleted, completedAt, checkRound]);
 
   useRealtimeEvent('certificate:new', (data) => {
     const certificate = data as { guid?: string; courseGuid?: string };

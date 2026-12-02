@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { ArrowRight, BookOpen, ChevronDown, Eye, EyeOff, Lock, Plus, Search } from 'lucide-react';
-import { fileUrlFor } from '@/lib/api';
+import { CourseCover } from './CourseCover';
 import { clickable } from '@/lib/clickable';
 import { COURSE_STATUS_LABEL, USER_ROLE_LABEL } from '@/lib/labels';
 import { matchesSearch } from '@/lib/text';
@@ -138,15 +138,11 @@ function CourseCard({
       )}
 
       <div className="h-32 bg-primary/10 relative flex items-center justify-center overflow-hidden">
-        {course.coverImage ? (
-          <img
-            src={fileUrlFor(course.coverImage) ?? ''}
-            alt={course.title}
-            className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity"
-          />
-        ) : (
-          <BookOpen className="h-12 w-12 text-primary/30 group-hover:scale-110 transition-transform" />
-        )}
+        <CourseCover
+          path={course.coverImage}
+          className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity"
+          fallback={<BookOpen className="h-12 w-12 text-primary/30 group-hover:scale-110 transition-transform" />}
+        />
         <div className="absolute inset-0 border-b border-border/30" />
       </div>
 

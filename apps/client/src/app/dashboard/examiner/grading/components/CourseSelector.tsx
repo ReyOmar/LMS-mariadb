@@ -9,7 +9,7 @@ import {
   PieChart as PieChartIcon,
   Star,
 } from 'lucide-react';
-import { fileUrlFor } from '@/lib/api';
+import { CourseCover } from '@/components/features/CourseCover';
 import { useCountry } from '@/contexts/CountryContext';
 import { formatNumber } from '@/lib/country';
 import { Donut, GroupedBars, COLOR } from '@/components/ui/charts';
@@ -91,11 +91,7 @@ function CourseCard({ course, onOpen }: { course: CourseSummary; onOpen: () => v
     <DirectoryCard title={course.title} onOpen={onOpen}>
       <div className="flex items-center gap-4">
         <div className="w-24 h-24 shrink-0 rounded-xl overflow-hidden bg-muted flex items-center justify-center border border-border">
-          {course.coverImage ? (
-            <img src={fileUrlFor(course.coverImage) ?? ''} alt="" className="w-full h-full object-cover" />
-          ) : (
-            <ImageIcon className="h-8 w-8 text-muted-foreground/30" />
-          )}
+          <CourseCover path={course.coverImage} fallback={<ImageIcon className="h-8 w-8 text-muted-foreground/30" />} />
         </div>
 
         <div className="flex-1 space-y-2">

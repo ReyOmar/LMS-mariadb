@@ -94,7 +94,7 @@ export interface Course {
   updatedAt?: string;
   /** Sólo en el listado del alumno: cuándo se le asignó. */
   assignedAt?: string;
-  /** Sólo en el listado del alumno: cuándo terminó la vuelta actual; nulo mientras está en curso. */
+  /** Para el alumno, en su listado y en la ficha del curso: cuándo terminó la vuelta actual; nulo mientras está en curso. */
   completedAt?: string | null;
   /** Sólo en el listado del alumno: su avance en la vuelta actual. */
   completedResources?: number;

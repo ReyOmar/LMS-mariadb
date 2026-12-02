@@ -17,6 +17,8 @@ function serviceWith(
   course: Record<string, unknown> = DRAFT,
   /** Recursos que el alumno tiene abiertos; `null` si el curso no impone orden. */
   unlocked: ReadonlySet<string> | null = null,
+  /** Cuándo terminó el alumno la vuelta actual. */
+  completedAt: Date | null = null,
 ) {
   const ownership = fileOwnershipDouble();
   const access = {
@@ -26,7 +28,7 @@ function serviceWith(
       return course;
     },
     courseInCountry: async () => course,
-    ensureEnrollment: async () => undefined,
+    ensureEnrollment: async () => ({ completedAt }),
     unlockedResources: async () => unlocked,
   };
   // A quién llega cada evento: la sede entera, el personal del curso o usuarios concretos.
@@ -283,6 +285,19 @@ describe('CoursesService · ficha del alumno', () => {
     // Sigue en el temario, con su título y su tipo, para que el alumno vea qué viene después.
     expect(locked).toMatchObject({ guid: 'r2', title: 'Lectura r2', type: 'TEXT', locked: true, contentHtml: null });
     expect(JSON.stringify(course)).not.toContain('reservado');
+  });
+
+  it('la ficha dice cuándo terminó el alumno su vuelta, publicada o en mantenimiento', async () => {
+    const finished = new Date('2026-11-30T15:00:00Z');
+
+    const { service } = serviceWith(twoReadings, PUBLISHED, null, finished);
+    expect(
+      (await service.getCourseForStudent('curso-1', sessionFor('STUDENT', 'COLOMBIA', 'alumna'))).completedAt,
+    ).toBe(finished);
+
+    const { service: maintenance } = serviceWith(twoReadings, DRAFT, null, finished);
+    const header = await maintenance.getCourseForStudent('curso-1', sessionFor('STUDENT', 'COLOMBIA', 'alumna'));
+    expect(header).toMatchObject({ completedAt: finished, modules: [] });
   });
 
   it('sin orden estricto se entrega el curso entero', async () => {

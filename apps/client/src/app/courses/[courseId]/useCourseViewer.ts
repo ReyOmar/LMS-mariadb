@@ -42,6 +42,7 @@ export function useCourseViewer(courseId: string) {
   );
 
   const round = useCourseRound(courseId, {
+    completedAt: course?.completedAt,
     pathCompleted: syllabus && isPathCompleted(syllabus),
     onlyAwaitingGrades: syllabus !== null && isOnlyAwaitingGrades(syllabus),
     quizInProgress,

@@ -181,16 +181,17 @@ export class CoursesService {
 
   /**
    * Ficha para un alumno matriculado. De cada cuestionario sólo sale su resumen (`quiz`):
-   * las preguntas llegan al abrir el intento y las respuestas correctas nunca.
+   * las preguntas llegan al abrir el intento y las respuestas correctas nunca. Lleva cuándo terminó
+   * su vuelta actual (`completedAt`), que el visor necesita al abrirse y así no pide nada más.
    */
   async getCourseForStudent(courseGuid: string, user: JwtPayload) {
     const course = await this.access.courseInCountry(courseGuid, user.country);
-    await this.access.ensureEnrollment(courseGuid, user.sub);
+    const { completedAt } = await this.access.ensureEnrollment(courseGuid, user.sub);
 
     // Sin publicar sólo se entrega la cabecera: el alumno ve que está en mantenimiento
     // en lugar de un error, y el contenido no sale mientras se edita.
     if (course.status !== 'PUBLISHED') {
-      return { guid: course.guid, title: course.title, status: course.status, modules: [] };
+      return { guid: course.guid, title: course.title, status: course.status, completedAt, modules: [] };
     }
 
     const [fullCourse, unlocked] = await Promise.all([
@@ -202,6 +203,7 @@ export class CoursesService {
     const isLocked = (resource: { guid: string }) => unlocked !== null && !unlocked.has(resource.guid);
     return {
       ...fullCourse,
+      completedAt,
       modules: fullCourse.modules.map((module) => ({
         ...module,
         resources: module.resources.map((resource) =>

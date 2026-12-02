@@ -41,6 +41,8 @@ interface TestEnrollment {
   userGuid: string;
   courseGuid: string;
   active: boolean;
+  /** Cuándo terminó la vuelta actual; sin indicar, sigue en curso. */
+  completedAt?: Date | null;
 }
 
 interface TestSubmission {

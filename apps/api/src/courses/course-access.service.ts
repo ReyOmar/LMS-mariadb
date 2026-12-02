@@ -94,19 +94,21 @@ export class CourseAccessService {
   }
 
   /**
-   * Comprueba que el usuario está matriculado en el curso.
+   * Comprueba que el usuario está matriculado en el curso y dice cuándo terminó su vuelta actual
+   * (`null` mientras sigue en curso).
    * @throws ForbiddenException con un mensaje que el alumno entiende, en lugar de un 404
    *         que le haría pensar que el curso no existe.
    */
-  async ensureEnrollment(courseGuid: string, userGuid: string): Promise<void> {
+  async ensureEnrollment(courseGuid: string, userGuid: string): Promise<{ completedAt: Date | null }> {
     const enrollment = await this.prisma.enrollment.findUnique({
       where: { userGuid_courseGuid: { userGuid, courseGuid } },
-      select: { active: true },
+      select: { active: true, completedAt: true },
     });
     if (!enrollment) {
       throw new ForbiddenException('No estás matriculado en este curso.');
     }
     if (!enrollment.active) throw new ForbiddenException(UNENROLLED_MESSAGE);
+    return { completedAt: enrollment.completedAt ?? null };
   }
 
   /**

@@ -3,7 +3,8 @@
 import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { BookOpen, Clock, Layers, UserRound } from 'lucide-react';
-import api, { fileUrlFor } from '@/lib/api';
+import api from '@/lib/api';
+import { CourseCover } from '@/components/features/CourseCover';
 import { longDate } from '@/lib/dates';
 import { matchesSearch, plural } from '@/lib/text';
 import type { Course } from '@/types/models';
@@ -176,7 +177,6 @@ function CourseCard({ course, tint }: { course: Course; tint: number }) {
 }
 
 function CardContent({ course, tint }: { course: Course; tint: number }) {
-  const cover = fileUrlFor(course.coverImage);
   const status = statusOf(course);
   const completed = course.completedResources ?? 0;
   const total = course.totalResources ?? 0;
@@ -186,18 +186,19 @@ function CardContent({ course, tint }: { course: Course; tint: number }) {
 
   return (
     <>
-      <div className={`relative h-28 shrink-0 overflow-hidden ${cover ? 'bg-muted' : TINTS[tint % TINTS.length]}`}>
-        {cover ? (
-          <img src={cover} alt="" className="h-full w-full object-cover" />
-        ) : (
-          <>
-            <span className="absolute inset-0 bg-[repeating-linear-gradient(-45deg,transparent_0_18px,hsl(0_0%_100%/0.22)_18px_20px)] dark:opacity-30" />
-            <BookOpen
-              className="absolute bottom-3.5 right-4 h-11 w-11 opacity-80 transition-transform group-hover:scale-110"
-              strokeWidth={1.5}
-            />
-          </>
-        )}
+      <div className="relative h-28 shrink-0 overflow-hidden bg-muted">
+        <CourseCover
+          path={course.coverImage}
+          fallback={
+            <span className={`absolute inset-0 ${TINTS[tint % TINTS.length]}`}>
+              <span className="absolute inset-0 bg-[repeating-linear-gradient(-45deg,transparent_0_18px,hsl(0_0%_100%/0.22)_18px_20px)] dark:opacity-30" />
+              <BookOpen
+                className="absolute bottom-3.5 right-4 h-11 w-11 opacity-80 transition-transform group-hover:scale-110"
+                strokeWidth={1.5}
+              />
+            </span>
+          }
+        />
         <span
           className={`absolute left-4 top-3.5 inline-flex h-6 items-center gap-1.5 rounded-full bg-card px-2.5 text-xs font-semibold shadow-sm ${status.tone}`}
         >

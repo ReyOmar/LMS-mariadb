@@ -55,6 +55,7 @@ function fullCampus() {
     enrollments: [
       { userGuid: 'alumno-co', courseGuid: 'curso-co', active: true },
       { userGuid: 'alumno-baja', courseGuid: 'curso-co', active: false },
+      { userGuid: 'alumno-fin', courseGuid: 'curso-co', active: true, completedAt: new Date('2026-11-30T15:00:00Z') },
     ],
     submissions: [
       {
@@ -200,8 +201,11 @@ describe('CourseAccessService', () => {
   });
 
   describe('matrícula', () => {
-    it('acepta a un alumno matriculado y activo', async () => {
-      await expect(createService().ensureEnrollment('curso-co', 'alumno-co')).resolves.toBeUndefined();
+    it('acepta a un alumno matriculado y activo, y dice si ya terminó su vuelta', async () => {
+      await expect(createService().ensureEnrollment('curso-co', 'alumno-co')).resolves.toEqual({ completedAt: null });
+      await expect(createService().ensureEnrollment('curso-co', 'alumno-fin')).resolves.toEqual({
+        completedAt: new Date('2026-11-30T15:00:00Z'),
+      });
     });
 
     it('rechaza a quien no está matriculado', async () => {

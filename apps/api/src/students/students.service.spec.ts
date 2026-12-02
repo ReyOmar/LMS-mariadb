@@ -50,7 +50,7 @@ function sessionsWith(initial?: StoredSession) {
 function createService(prisma: unknown, timeZone = 'America/Bogota', courseStatus = 'PUBLISHED') {
   // La matrícula se comprueba antes y tiene sus propias pruebas; aquí se da por buena.
   const access = {
-    ensureEnrollment: async () => undefined,
+    ensureEnrollment: async () => ({ completedAt: null }),
     courseInCountry: async () => ({ guid: COURSE, status: courseStatus }),
   };
   const settings = { getSettings: async () => ({ timeZone }) };
