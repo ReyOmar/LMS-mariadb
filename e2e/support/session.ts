@@ -1,4 +1,4 @@
-import { expect, test as base, type APIRequestContext, type Page } from '@playwright/test';
+import { expect, test as base, type APIRequestContext, type BrowserContext, type Page } from '@playwright/test';
 import { API_URL } from '../environment';
 import { ACCOUNTS, PASSWORD, type AccountName } from '../fixtures/data';
 
@@ -40,20 +40,46 @@ interface SignInOptions {
   storageNotice?: boolean;
 }
 
-/** `signIn('student')`: la página abre con la sesión de esa cuenta, como después de entrar. */
-export const test = base.extend<{ signIn: (account: AccountName, options?: SignInOptions) => Promise<void> }>({
+/** La página abre con la sesión de esa cuenta, como después de entrar. */
+async function startSession(
+  page: Page,
+  request: APIRequestContext,
+  account: AccountName,
+  { storageNotice = false }: SignInOptions = {},
+): Promise<void> {
+  const { token, user } = await openSession(request, account);
+  if (!storageNotice) await hideStorageNotice(page);
+  await page.addInitScript(
+    ([token, user]) => {
+      sessionStorage.setItem('lms_token', token);
+      sessionStorage.setItem('lms_user', JSON.stringify(user));
+    },
+    [token, user] as const,
+  );
+}
+
+/**
+ * `signIn('student')`: la página de la prueba abre con la sesión de esa cuenta.
+ * `pageOf('examiner')`: otra persona a la vez, en su propio navegador y ya con su sesión; se cierra
+ * al acabar la prueba.
+ */
+export const test = base.extend<{
+  signIn: (account: AccountName, options?: SignInOptions) => Promise<void>;
+  pageOf: (account: AccountName) => Promise<Page>;
+}>({
   signIn: async ({ page, request }, use) => {
-    await use(async (account, { storageNotice = false } = {}) => {
-      const { token, user } = await openSession(request, account);
-      if (!storageNotice) await hideStorageNotice(page);
-      await page.addInitScript(
-        ([token, user]) => {
-          sessionStorage.setItem('lms_token', token);
-          sessionStorage.setItem('lms_user', JSON.stringify(user));
-        },
-        [token, user] as const,
-      );
+    await use((account, options) => startSession(page, request, account, options));
+  },
+  pageOf: async ({ browser, request }, use) => {
+    const contexts: BrowserContext[] = [];
+    await use(async (account) => {
+      const context = await browser.newContext();
+      contexts.push(context);
+      const page = await context.newPage();
+      await startSession(page, request, account);
+      return page;
     });
+    await Promise.all(contexts.map((context) => context.close()));
   },
 });
 

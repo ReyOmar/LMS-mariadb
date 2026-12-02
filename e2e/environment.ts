@@ -33,4 +33,7 @@ export const API_ENV = {
   APP_URL: CLIENT_URL,
   API_PUBLIC_URL: 'http://localhost:3200',
   STORAGE_DIR: path.join(tmpdir(), 'lms-e2e-archivos'),
+  // El correo, apagado aunque la máquina lo tenga configurado: las pruebas no le escriben a nadie,
+  // y lo que depende de él (reenviar una contraseña) tiene que avisar de que no salió.
+  MAIL_FROM: '',
 };

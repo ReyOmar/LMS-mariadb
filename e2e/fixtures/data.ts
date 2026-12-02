@@ -7,10 +7,13 @@
 export const PASSWORD = 'E2e-Campus-2026!';
 
 /**
- * Una cuenta por rol, y tres para pruebas que alteran algo: entrar por el formulario de acceso
- * cierra la sesión anterior; publicar textos legales obliga a toda la sede a volver a aceptarlos
- * (por eso quien publica es de la otra sede, donde no hay nadie más), y la alumna del recorrido
- * termina su curso y se certifica.
+ * Una cuenta por rol, y otras para pruebas que alteran algo o necesitan a una segunda persona:
+ * entrar por el formulario de acceso cierra la sesión anterior; publicar textos legales obliga a
+ * toda la sede a volver a aceptarlos, y cambiar el tema se lo cambia a toda la sede (por eso quien
+ * publica es de la otra sede, México); la alumna del recorrido termina su curso y se certifica;
+ * la compañera comparte curso con la alumna para escribirse, y quien mira desde México ve llegar
+ * el tema nuevo. Las pruebas de ajustes van antes que la de los textos legales (orden alfabético),
+ * así que quien mira no tiene que volver a aceptarlos.
  */
 export const ACCOUNTS = {
   admin: { email: 'admin.e2e@campus.test', firstName: 'Ada', lastName: 'Gestiona', role: 'ADMIN', country: 'COLOMBIA' },
@@ -49,6 +52,20 @@ export const ACCOUNTS = {
     role: 'STUDENT',
     country: 'COLOMBIA',
   },
+  classmate: {
+    email: 'companera.e2e@campus.test',
+    firstName: 'Clara',
+    lastName: 'Comparte',
+    role: 'STUDENT',
+    country: 'COLOMBIA',
+  },
+  viewer: {
+    email: 'mira.e2e@campus.test',
+    firstName: 'Mateo',
+    lastName: 'Mira',
+    role: 'STUDENT',
+    country: 'MEXICO',
+  },
 } as const;
 
 export type AccountName = keyof typeof ACCOUNTS;
@@ -76,4 +93,30 @@ export const JOURNEY = {
     wrong: 'Reducir la velocidad',
   },
   assignment: 'Plan de viaje seguro',
+} as const;
+
+/**
+ * Dos solicitudes de acceso pendientes en Colombia, ya con el correo verificado: una se aprueba y
+ * la otra se rechaza. Pedir acceso exige un código que llega por correo, apagado en las pruebas.
+ */
+export const ACCESS_REQUESTS = {
+  approved: { email: 'sol.e2e@campus.test', firstName: 'Sol', lastName: 'Solicita', requestedRole: 'STUDENT' },
+  rejected: { email: 'rafa.e2e@campus.test', firstName: 'Rafa', lastName: 'Rechazo', requestedRole: 'TEACHER' },
+} as const;
+
+/**
+ * Otro sistema que pide matrículas por infracciones. Su infracción no la nombra ningún título de
+ * curso, así que espera hasta que el administrador le asigna uno: el curso de la integración,
+ * publicado y sin alumnos.
+ */
+export const INTEGRATION = {
+  system: 'Tránsito de prueba',
+  course: 'Normas para infractores',
+  infraction: 'E2E9',
+  person: {
+    externalId: 'multa-e2e-1',
+    email: 'infractor.e2e@campus.test',
+    firstName: 'Iker',
+    lastName: 'Infringe',
+  },
 } as const;

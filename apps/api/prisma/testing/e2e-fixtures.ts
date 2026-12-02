@@ -1,6 +1,8 @@
+import { Country } from '@prisma/client';
 import * as bcrypt from '@node-rs/bcrypt';
-import { ACCOUNTS, COURSE, JOURNEY, PASSWORD } from '../../../../e2e/fixtures/data';
+import { ACCESS_REQUESTS, ACCOUNTS, COURSE, INTEGRATION, JOURNEY, PASSWORD } from '../../../../e2e/fixtures/data';
 import { connectionOptions, createPrismaClient } from '../database';
+import { EMAIL_TEMPLATES } from '../email-templates';
 
 /**
  * Carga los datos de `e2e/fixtures/data.ts` en la base de las pruebas de navegador, que
@@ -50,7 +52,7 @@ async function main(): Promise<void> {
       },
     });
 
-    for (const student of [guids.student, guids.signIn]) {
+    for (const student of [guids.student, guids.signIn, guids.classmate]) {
       await prisma.enrollment.create({ data: { userGuid: student, courseGuid: course.guid } });
     }
     await prisma.resourceProgress.create({
@@ -99,6 +101,50 @@ async function main(): Promise<void> {
       select: { guid: true },
     });
     await prisma.enrollment.create({ data: { userGuid: guids.learner, courseGuid: journey.guid } });
+
+    await prisma.accessRequest.createMany({
+      data: Object.values(ACCESS_REQUESTS).map((request) => ({
+        ...request,
+        country: 'COLOMBIA' as const,
+        consentAt: new Date(),
+      })),
+    });
+
+    // Las plantillas de correo de cada sede, las mismas que crea la semilla al instalar.
+    for (const { key, template, ...event } of EMAIL_TEMPLATES) {
+      await prisma.emailEvent.create({
+        data: {
+          key,
+          ...event,
+          templates: { create: Object.values(Country).map((country) => ({ ...template, country })) },
+        },
+      });
+    }
+
+    // El curso al que el administrador manda la infracción de la integración.
+    await prisma.course.create({
+      data: {
+        title: INTEGRATION.course,
+        country: 'COLOMBIA',
+        status: 'PUBLISHED',
+        firstPublishedAt: new Date(),
+        teacherGuid: guids.examiner,
+        modules: {
+          create: {
+            title: 'Normas básicas',
+            position: 0,
+            resources: {
+              create: {
+                title: 'Qué dice la norma',
+                type: 'TEXT',
+                position: 0,
+                contentHtml: '<p>Contenido de prueba.</p>',
+              },
+            },
+          },
+        },
+      },
+    });
   } finally {
     await prisma.$disconnect();
   }
