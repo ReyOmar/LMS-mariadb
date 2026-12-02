@@ -16,7 +16,7 @@ async function main(): Promise<void> {
     const guids: Record<string, string> = {};
     for (const [name, account] of Object.entries(ACCOUNTS)) {
       const user = await prisma.user.create({
-        data: { ...account, country: 'COLOMBIA', password, usesDefaultPassword: false },
+        data: { ...account, password, usesDefaultPassword: false },
         select: { guid: true },
       });
       guids[name] = user.guid;

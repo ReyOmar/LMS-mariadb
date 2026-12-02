@@ -6,12 +6,41 @@
 /** Cumple la política de contraseñas: letras, números y un símbolo. */
 export const PASSWORD = 'E2e-Campus-2026!';
 
-/** Una cuenta por rol, y otra sólo para la prueba del formulario de acceso: entrar por él cierra la sesión anterior. */
+/**
+ * Una cuenta por rol, y dos para pruebas que alteran algo: entrar por el formulario de acceso
+ * cierra la sesión anterior, y publicar textos legales obliga a toda la sede a volver a aceptarlos
+ * (por eso quien publica es de la otra sede, donde no hay nadie más).
+ */
 export const ACCOUNTS = {
-  admin: { email: 'admin.e2e@campus.test', firstName: 'Ada', lastName: 'Gestiona', role: 'ADMIN' },
-  examiner: { email: 'examinador.e2e@campus.test', firstName: 'Elena', lastName: 'Evalúa', role: 'TEACHER' },
-  student: { email: 'alumno.e2e@campus.test', firstName: 'Ana', lastName: 'Aprende', role: 'STUDENT' },
-  signIn: { email: 'acceso.e2e@campus.test', firstName: 'Iván', lastName: 'Entra', role: 'STUDENT' },
+  admin: { email: 'admin.e2e@campus.test', firstName: 'Ada', lastName: 'Gestiona', role: 'ADMIN', country: 'COLOMBIA' },
+  examiner: {
+    email: 'examinador.e2e@campus.test',
+    firstName: 'Elena',
+    lastName: 'Evalúa',
+    role: 'TEACHER',
+    country: 'COLOMBIA',
+  },
+  student: {
+    email: 'alumno.e2e@campus.test',
+    firstName: 'Ana',
+    lastName: 'Aprende',
+    role: 'STUDENT',
+    country: 'COLOMBIA',
+  },
+  signIn: {
+    email: 'acceso.e2e@campus.test',
+    firstName: 'Iván',
+    lastName: 'Entra',
+    role: 'STUDENT',
+    country: 'COLOMBIA',
+  },
+  publisher: {
+    email: 'publica.e2e@campus.test',
+    firstName: 'Paula',
+    lastName: 'Publica',
+    role: 'ADMIN',
+    country: 'MEXICO',
+  },
 } as const;
 
 export type AccountName = keyof typeof ACCOUNTS;

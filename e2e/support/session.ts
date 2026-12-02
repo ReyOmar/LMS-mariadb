@@ -18,7 +18,7 @@ async function openSession(request: APIRequestContext, account: AccountName): Pr
   if (open) return open;
 
   const login = await request.post(`${API_URL}/auth/login`, {
-    data: { email: ACCOUNTS[account].email, password: PASSWORD, country: 'COLOMBIA' },
+    data: { email: ACCOUNTS[account].email, password: PASSWORD, country: ACCOUNTS[account].country },
   });
   expect(login.ok(), await login.text()).toBe(true);
   const { token } = (await login.json()) as { token: string };

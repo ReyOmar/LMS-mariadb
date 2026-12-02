@@ -27,6 +27,23 @@ test('se entra con la contraseña y se acepta la política de datos', async ({ p
   await expect(page.getByRole('heading', { level: 1, name: /Iván\.$/ })).toBeVisible();
 });
 
+test('quien publica textos legales nuevos los acepta al momento y los ve en el historial', async ({ page, signIn }) => {
+  await signIn('publisher');
+  await page.goto('/dashboard/admin/landing-settings');
+  await page.getByRole('tab', { name: 'Textos legales' }).click();
+  await page.getByLabel('Razón social del responsable').fill('Transportes Publica S.A. de C.V.');
+  await page.getByRole('button', { name: 'Guardar' }).click();
+
+  // Hasta aceptar la versión nueva la API rechaza casi todo, también a quien la publica: el aviso
+  // aparece sin recargar.
+  await page.getByRole('button', { name: 'He leído y acepto' }).click();
+  await page.getByRole('tab', { name: 'Textos legales' }).click();
+  const history = page.locator('div', { has: page.getByRole('heading', { name: 'Versiones publicadas' }) }).last();
+  await expect(history.locator('li')).toHaveCount(2);
+  await expect(history.getByText('Vigente', { exact: true })).toHaveCount(1);
+  await expect(errorToasts(page)).toHaveCount(0);
+});
+
 test('el alumno abre su curso por donde se quedó', async ({ page, signIn }) => {
   await signIn('student');
   await page.goto('/dashboard/student/courses');

@@ -134,12 +134,22 @@ export function ConfigProvider({ children }: { children: ReactNode }) {
     void load(country);
   }, [country, load]);
 
-  // Un administrador puede cambiar la marca mientras otros la tienen abierta. Si publica otra
-  // versión de los textos legales, quien está dentro tiene que volver a aceptarla.
+  // Otra versión de los textos legales obliga a quien está dentro a volver a aceptarla: la
+  // publique otro administrador, la publique uno mismo en esta pestaña o se publicara mientras
+  // se estaba desconectado. Hasta aceptarla, la API rechaza casi todo.
+  const legalVersion = config?.legalUpdatedAt;
+  const knownLegalVersion = useRef(legalVersion);
+  useEffect(() => {
+    if (knownLegalVersion.current === legalVersion) return;
+    const published = knownLegalVersion.current !== undefined;
+    knownLegalVersion.current = legalVersion;
+    if (published && user) void refreshUser().catch(() => undefined);
+  }, [legalVersion, user, refreshUser]);
+
+  // Un administrador puede cambiar la marca mientras otros la tienen abierta.
   useRealtimeEvent('config:updated', (data) => {
     const updated = data as CountrySettings | null;
     if (!updated?.country || updated.country !== country) return;
-    if (user && config && updated.legalUpdatedAt !== config.legalUpdatedAt) void refreshUser().catch(() => undefined);
     setConfig(updated);
     applySettings(updated);
     writeCache(updated.country, updated);
