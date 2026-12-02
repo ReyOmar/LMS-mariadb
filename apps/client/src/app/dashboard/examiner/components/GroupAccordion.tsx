@@ -42,7 +42,7 @@ export function ModuleGroup({ title, icon, subtitle, aside, open, onToggle, chil
           </span>
           <span className="flex-1 min-w-0">
             <span className="block text-lg sm:text-xl font-bold text-foreground truncate">{title}</span>
-            {subtitle && <span className="block text-xs text-muted-foreground font-medium mt-0.5">{subtitle}</span>}
+            {subtitle && <span className="block text-xs text-foreground/75 font-medium mt-0.5">{subtitle}</span>}
           </span>
           {aside}
           <span className="p-2 bg-background/50 rounded-lg shrink-0">
