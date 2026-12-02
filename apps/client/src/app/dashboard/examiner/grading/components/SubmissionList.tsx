@@ -232,7 +232,7 @@ function useReturnFocusOnClose(open: boolean) {
 
 function StudentIdentity({ submission, graded }: { submission: ExaminerSubmission; graded: boolean }) {
   const tone = graded
-    ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+    ? 'bg-emerald-500/10 text-emerald-800 dark:text-emerald-400'
     : 'bg-amber-500/10 text-amber-800 dark:text-amber-400';
 
   return (
@@ -258,7 +258,7 @@ function StudentIdentity({ submission, graded }: { submission: ExaminerSubmissio
 function GradedScore({ score }: { score: number }) {
   const { country } = useCountry();
   return (
-    <div className="bg-emerald-500/10 px-3 py-1.5 rounded-lg flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
+    <div className="bg-emerald-500/10 px-3 py-1.5 rounded-lg flex items-center gap-1 text-emerald-800 dark:text-emerald-400">
       <span className="text-sm font-bold">{formatNumber(score, country)}</span>
       <span className="text-[10px] font-bold">/ {MAX_SCORE}</span>
     </div>
