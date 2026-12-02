@@ -8,7 +8,9 @@
     "lint": "eslint src prisma --max-warnings=0",
     "test": "jest",
     "test:watch": "jest --watch",
-    "test:cov": "jest --coverage"
+    "test:cov": "jest --coverage",
+    "db:plan": "ts-node prisma/update-database.ts plan",
+    "db:update": "ts-node prisma/update-database.ts update"
   },
   "engines": {
     "node": "^20.19 || ^22.12 || >=24"

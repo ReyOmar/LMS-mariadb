@@ -17,6 +17,7 @@
     "start": "concurrently -k -n api,client -c green,cyan \"npm run start:api\" \"npm run start:client\"",
     "db:generate": "cd apps/api && npx prisma generate",
     "db:push": "cd apps/api && dotenv -e ../../.env -- npx prisma db push",
+    "db:plan": "cd apps/api && dotenv -e ../../.env -- npm run db:plan",
     "db:seed": "cd apps/api && dotenv -e ../../.env -- npx prisma db seed",
     "typecheck": "concurrently --success all \"cd apps/api && npx tsc --noEmit\" \"cd apps/client && npx tsc --noEmit\"",
     "lint": "concurrently --success all -n api,client -c green,cyan \"npm run lint --prefix apps/api\" \"npm run lint --prefix apps/client\"",

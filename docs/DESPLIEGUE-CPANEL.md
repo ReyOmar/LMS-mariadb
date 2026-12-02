@@ -599,7 +599,7 @@ campus funciona, pero no sale ningún correo.
 npm run package:cpanel -- --api-url https://api-lms.investigaciongipia.com/api
 ```
 
-Copia de la base, **Detener aplicación** en las dos, y en la Terminal:
+**Detener aplicación** en las dos y, en la Terminal, sustituye el código:
 
 ```bash
 cd ~/lms-pesv-project
@@ -609,16 +609,55 @@ rm -rf apps/client/prod
 source /home/investig/nodevenv/lms-pesv-project/apps/api/20/bin/activate && cd apps/api
 npm install --include=dev
 npx prisma generate
-npx prisma db push      # sólo si cambió el esquema; nunca con --accept-data-loss sin leer qué pierde
-npx prisma db seed      # añade los correos nuevos sin tocar los que ya existen
+node -e "const b=require('@node-rs/bcrypt');console.log(b.verifySync('x',b.hashSync('x',4)))"
 ```
 
+La última orden comprueba que las contraseñas se pueden verificar en este servidor: tiene que
+decir `true`. Después, la base. Define `DATABASE_URL` como en el paso 7.2 y:
+
+```bash
+npm run db:plan      # sólo lee: los cambios de estructura que faltan y las filas de cada tabla
+npm run db:update    # copia la base, aplica los cambios, completa los datos y comprueba que no falta nada
+```
+
+`db:update`:
+
+- guarda antes una copia comprimida en `~/lms-respaldos/<fecha>/base.sql.gz`, fuera del
+  proyecto, y el SQL que aplica en `cambios.sql`;
+- aplica los cambios con `prisma db push` **sin** aceptar pérdidas: si alguno borrara datos —una
+  columna o una tabla con contenido que se retira, una columna obligatoria en una tabla con
+  filas—, Prisma se niega y no se cambia nada. Es una actualización que se hace a mano, como en
+  [Si el servidor ya tenía una versión posterior a julio](#si-el-servidor-ya-tenía-una-versión-posterior-a-julio);
+- añade los administradores y las plantillas de correo que falten, sin tocar los que ya hay;
+- compara las filas de cada tabla con las de antes y, si alguna tuviera menos, lo dice.
+
+Termina con la orden para volver a como estaba. Las contraseñas y las sesiones abiertas siguen
+valiendo, y los archivos subidos no se tocan: viven en `/home/investig/lms-data/uploads`.
+
 **Reiniciar** las dos aplicaciones. Despliega siempre las dos partes juntas: comparten rutas y
-nombres de campos. Los archivos subidos no se tocan: viven en `/home/investig/lms-data/uploads`.
+nombres de campos. Por último, comprueba que LiteSpeed no guarda las páginas del campus:
+
+```bash
+curl -sI https://lms.investigaciongipia.com/login | grep -i x-litespeed-cache
+curl -sI https://lms.investigaciongipia.com/login | grep -i x-litespeed-cache
+```
+
+Si alguna de las dos responde (`hit` o `miss`), añade al `.htaccess` de la raíz del subdominio
+del cliente, fuera del bloque de cPanel, lo siguiente; si no responden, no hace falta:
+
+```apache
+<IfModule LiteSpeed>
+CacheDisable public /
+</IfModule>
+```
+
+Con las páginas guardadas, tras una actualización se seguiría sirviendo la anterior, que apunta a
+código que ya no existe.
 
 ### Si el servidor ya tenía una versión posterior a julio
 
-Esta actualización pide, además:
+Es el caso en que `npm run db:update` se detiene porque se perderían datos. La copia que hizo antes
+de detenerse sirve para volver atrás. Esta actualización pide, además:
 
 - **Remitente del correo**: `SMTP_FROM` y `SMTP_FROM_NAME` pasan a llamarse `MAIL_FROM` y
   `MAIL_FROM_NAME`. Créalas con el mismo valor y borra las antiguas.

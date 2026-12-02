@@ -1,7 +1,7 @@
-import { Country, PrismaClient } from '@prisma/client';
-import { PrismaMariaDb } from '@prisma/adapter-mariadb';
+import { Country } from '@prisma/client';
 import * as bcrypt from '@node-rs/bcrypt';
 import * as crypto from 'crypto';
+import { createPrismaClient } from './database';
 import { EMAIL_TEMPLATES } from './email-templates';
 
 /**
@@ -19,8 +19,7 @@ import { EMAIL_TEMPLATES } from './email-templates';
  * La configuración de cada sede la crea la propia API al arrancar
  * (`SettingsService.onModuleInit`), así que aquí no se toca.
  *
- * No importa nada de `src/`: en el servidor sólo se suben `dist/` y `prisma/`, y la semilla
- * se ejecuta desde ahí.
+ * Como todo lo de `prisma/`, no importa nada de `src/` (ver `database.ts`).
  */
 
 /** Rondas de bcrypt; las mismas que usa la API (`common/domain/password`). */
@@ -41,22 +40,7 @@ function generatePassword(): string {
   return `${crypto.randomBytes(9).toString('base64url')}#1a`;
 }
 
-function createClient(): PrismaClient {
-  if (!process.env.DATABASE_URL) {
-    throw new Error('Falta DATABASE_URL.');
-  }
-  const url = new URL(process.env.DATABASE_URL);
-  const adapter = new PrismaMariaDb({
-    host: url.hostname || '127.0.0.1',
-    port: url.port ? Number(url.port) : 3306,
-    user: decodeURIComponent(url.username) || 'root',
-    password: decodeURIComponent(url.password) || '',
-    database: url.pathname.replace(/^\//, '') || 'lms_db',
-  });
-  return new PrismaClient({ adapter });
-}
-
-const prisma = createClient();
+const prisma = createPrismaClient();
 
 async function seedAdmins(): Promise<{ email: string; country: string; password: string }[]> {
   const credentials: { email: string; country: string; password: string }[] = [];

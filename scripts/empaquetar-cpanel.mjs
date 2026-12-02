@@ -35,6 +35,9 @@ const INFER_FROM_DOMAIN = 'http://localhost:3200/api';
 /** Lo que necesita la API en el servidor; las dependencias se instalan allí. */
 const API_FILES = ['dist', 'prisma', 'prisma.config.ts', 'tsconfig.json', 'package.json', 'package-lock.json'];
 
+/** Las pruebas de los scripts de `prisma/` no tienen nada que hacer en el servidor. */
+const isTest = (file) => /\.spec\.[jt]s$/.test(file);
+
 function argument(name) {
   const inline = process.argv.find((arg) => arg.startsWith(`${name}=`));
   if (inline) return inline.slice(name.length + 1);
@@ -99,7 +102,7 @@ for (const entry of API_FILES) {
     console.error(`Falta ${source}: la compilación no terminó bien.`);
     process.exit(1);
   }
-  fs.cpSync(source, path.join(apiStage, entry), { recursive: true });
+  fs.cpSync(source, path.join(apiStage, entry), { recursive: true, filter: (file) => !isTest(file) });
 }
 
 if (!fs.existsSync(path.join(CLIENT_PROD, 'apps', 'client', 'server.js'))) {
