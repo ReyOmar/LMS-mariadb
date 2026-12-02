@@ -1,0 +1,67 @@
+# Integración continua: cada cambio en `main`, y cada propuesta de cambio, pasa las comprobaciones
+# que se hacen en local antes de un commit y las pruebas de navegador (ver README).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Un cambio nuevo cancela la comprobación del anterior en la misma rama.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  calidad:
+    name: Formato, tipos, lint, pruebas, compilación y navegador
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      # La misma base que en desarrollo (docker-compose.yml) y en el alojamiento.
+      mariadb:
+        image: mariadb:11.4
+        env:
+          MARIADB_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          # La versión del alojamiento (docs/DESPLIEGUE-CPANEL.md).
+          node-version: 20
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            apps/api/package-lock.json
+            apps/client/package-lock.json
+      - name: Instalar dependencias
+        run: npm run init
+      - name: Formato
+        run: npx prettier --check .
+      - name: Tipos
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Pruebas
+        run: npm test
+      - name: Compilar
+        run: npm run build
+      - name: Navegador de las pruebas
+        run: npx playwright install --with-deps chromium
+      - name: Pruebas de navegador
+        run: npm run e2e
+      - name: Resultados de las pruebas de navegador
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: e2e-resultados
+          path: e2e/test-results
+          retention-days: 7

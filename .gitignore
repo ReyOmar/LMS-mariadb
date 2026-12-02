@@ -28,3 +28,7 @@ apps/api/uploads/
 
 # Paquetes para cPanel (npm run package:cpanel)
 despliegue/
+
+# Resultados de las pruebas de navegador (npm run e2e)
+e2e/test-results/
+e2e/playwright-report/

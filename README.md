@@ -113,13 +113,37 @@ plantillas de correo. La configuración de cada sede la crea la API al arrancar.
 | `npm run typecheck` | Comprobación de tipos de los dos proyectos                             |
 | `npm run lint`      | Análisis estático de los dos proyectos, sin avisos permitidos          |
 | `npm test`          | Pruebas de la API y del cliente                                        |
+| `npm run e2e`       | Pruebas en el navegador, sobre lo compilado (ver más abajo)            |
 | `npm run db:push`   | Sincroniza el esquema con la base de datos                             |
+| `npm run db:plan`   | Sólo lee: qué cambios de estructura faltan y las filas de cada tabla   |
 | `npm run db:seed`   | Datos iniciales (idempotente)                                          |
 
 > **Para el `build`, primero para el `dev`.** Los dos escriben en `apps/client/.next`. Si
 > compilas con el servidor de desarrollo levantado, éste se queda pidiendo piezas que la
 > compilación acaba de sustituir y responde con errores 500 y pantallas en blanco. No se ha
 > roto nada: para el `dev`, vuelve a arrancarlo y listo.
+
+### Pruebas en el navegador
+
+`npm run e2e` abre el campus compilado en Chromium y comprueba lo que no se ve en las pruebas
+unitarias: que cada rol entra y ve su «Hoy», que una carga que falla se recupera sola, que un
+refresco que falla no muestra avisos, que una versión nueva publicada recarga la página, que en
+el teléfono nada tapa «Guardar» y que las pantallas principales cumplen WCAG 2.1 AA.
+
+```bash
+docker compose up -d              # MariaDB
+npm run build                     # las pruebas usan lo compilado, como en producción
+npx playwright install chromium   # sólo la primera vez
+npm run e2e                       # con el `dev` parado: usa los puertos 3200 y 3100
+```
+
+Cada ejecución vacía y vuelve a cargar su propia base, `lms_e2e`, con los datos de
+`e2e/fixtures/data.ts`; por defecto entra con el usuario root de `docker compose`. Para usar
+otra, `E2E_DATABASE_URL`: tiene que acabar en `_e2e`, y su usuario poder crearla y borrarla.
+
+GitHub ejecuta en cada cambio de `main` lo mismo que aquí —formato, tipos, lint, pruebas,
+compilación y pruebas en el navegador— con Node 20, el del alojamiento
+(`.github/workflows/ci.yml`).
 
 ---
 
