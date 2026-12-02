@@ -1,5 +1,5 @@
 import * as bcrypt from '@node-rs/bcrypt';
-import { ACCOUNTS, COURSE, PASSWORD } from '../../../../e2e/fixtures/data';
+import { ACCOUNTS, COURSE, JOURNEY, PASSWORD } from '../../../../e2e/fixtures/data';
 import { connectionOptions, createPrismaClient } from '../database';
 
 /**
@@ -60,9 +60,70 @@ async function main(): Promise<void> {
       where: { userGuid_courseGuid: { userGuid: guids.student, courseGuid: course.guid } },
       data: { completedResources: 1 },
     });
+
+    // El recorrido completo: lectura, cuestionario y tarea, en ese orden, con su alumna matriculada.
+    const journey = await prisma.course.create({
+      data: {
+        title: JOURNEY.title,
+        country: 'COLOMBIA',
+        status: 'PUBLISHED',
+        firstPublishedAt: new Date(),
+        durationHours: 2,
+        teacherGuid: guids.examiner,
+        modules: {
+          create: {
+            title: JOURNEY.module,
+            position: 0,
+            resources: {
+              create: [
+                {
+                  title: JOURNEY.reading,
+                  type: 'TEXT',
+                  position: 0,
+                  contentHtml: `<p>${JOURNEY.reading}: contenido de prueba.</p>`,
+                },
+                // Un cuestionario es una tarea cuyo título guardado lleva la marca `[QUIZ]`, como lo
+                // crea el constructor de cursos; en pantalla se ve sin ella.
+                { title: `[QUIZ] ${JOURNEY.quiz.title}`, type: 'ASSIGNMENT', position: 1, quizConfig: storedQuiz() },
+                {
+                  title: JOURNEY.assignment,
+                  type: 'ASSIGNMENT',
+                  position: 2,
+                  contentHtml: '<p>Sube tu plan de viaje en PDF.</p>',
+                },
+              ],
+            },
+          },
+        },
+      },
+      select: { guid: true },
+    });
+    await prisma.enrollment.create({ data: { userGuid: guids.learner, courseGuid: journey.guid } });
   } finally {
     await prisma.$disconnect();
   }
+}
+
+/**
+ * El cuestionario del recorrido tal como lo guarda la base (claves en español, ver
+ * `src/courses/quiz-config.ts`): una pregunta con su respuesta correcta marcada.
+ */
+function storedQuiz(): string {
+  const { question, right, wrong } = JOURNEY.quiz;
+  return JSON.stringify({
+    intentos_permitidos: 0,
+    tiempo_minutos: 0,
+    preguntas: [
+      {
+        id: 'senal-pare',
+        enunciado: question,
+        opciones: [
+          { id: 'detenerse', texto: right, es_correcta: true },
+          { id: 'reducir', texto: wrong, es_correcta: false },
+        ],
+      },
+    ],
+  });
 }
 
 main().catch((error: unknown) => {
