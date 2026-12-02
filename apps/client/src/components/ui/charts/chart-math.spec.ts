@@ -1,5 +1,6 @@
 import {
   angleAt,
+  arcCentroid,
   bandAt,
   bands,
   barSlots,
@@ -15,6 +16,7 @@ import {
   valueAxisWidth,
   valueTicks,
   wrapLabel,
+  type Arc,
 } from './chart-math';
 
 describe('eje de valores', () => {
@@ -112,6 +114,17 @@ describe('anillo', () => {
     expect(angleAt(0, 0, 0, -10)).toBe(90);
     expect(angleAt(0, 0, -10, 0)).toBe(180);
     expect(angleAt(0, 0, 0, 10)).toBe(270);
+  });
+
+  it('el centro de una porción: casi en su borde si es estrecha y en el del anillo si es la vuelta entera', () => {
+    const at = (arc: Arc) => {
+      const { x, y } = arcCentroid(100, 100, 80, arc);
+      return [Math.round(x * 100) / 100, Math.round(y * 100) / 100];
+    };
+    expect(at({ start: 0, end: 360 })).toEqual([100, 100]);
+    // Media vuelta, la de arriba: a 2/π del radio, 160/π ≈ 50,93 px por encima del centro.
+    expect(at({ start: 0, end: 180 })).toEqual([100, 49.07]);
+    expect(at({ start: 89.9, end: 90.1 })).toEqual([100, 20]);
   });
 });
 

@@ -146,6 +146,17 @@ export function ringPath(cx: number, cy: number, inner: number, outer: number, {
   ].join(' ');
 }
 
+/**
+ * Centro de una porción, vista como un arco de radio `radius`: casi en su borde si es estrecha, a
+ * 2/π del radio si es media vuelta y en el centro del anillo si es la vuelta entera. Ahí se centra
+ * su globo, que así sigue a la porción sin irse a un lado cuando sólo hay una.
+ */
+export function arcCentroid(cx: number, cy: number, radius: number, { start, end }: Arc): Point {
+  const half = ((end - start) * Math.PI) / 360;
+  const distance = half > 0 ? (radius * Math.sin(half)) / half : radius;
+  return polar(cx, cy, distance, (start + end) / 2);
+}
+
 /** Ángulo que se apunta desde el centro, en los mismos grados que las porciones (0 a 360). */
 export function angleAt(cx: number, cy: number, x: number, y: number): number {
   const degrees = (Math.atan2(cy - y, x - cx) * 180) / Math.PI;

@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef } from 'react';
-import { angleAt, donutArcs, polar, ringPath } from './chart-math';
+import { angleAt, arcCentroid, donutArcs, ringPath } from './chart-math';
 import {
   Announcement,
   CHART_ROOT,
@@ -58,6 +58,9 @@ export function Donut({
   const slice = index === null ? null : data[index];
   const arc = index === null ? null : arcs[index];
   const amount = (item: Slice) => (item.color === COLOR.empty ? '—' : format(item.value));
+  // El globo va encima o debajo del anillo entero, nunca sobre él, centrado en la porción activa.
+  const below = arc !== null && (arc.start + arc.end) / 2 > 180;
+  const tooltipAnchor = arc && { x: arcCentroid(cx, cy, OUTER, arc).x, y: below ? cy + OUTER + 4 : cy - OUTER - 4 };
 
   const sliceAt = (event: ScreenPoint) => {
     const at = pointerIn(svg.current, event);
@@ -105,11 +108,11 @@ export function Donut({
               })}
             </svg>
           )}
-          {slice && arc && (
+          {slice && tooltipAnchor && (
             <ChartTooltip
               key={index}
-              anchor={polar(cx, cy, OUTER + 4, (arc.start + arc.end) / 2)}
-              below={(arc.start + arc.end) / 2 > 180}
+              anchor={tooltipAnchor}
+              below={below}
               rows={[{ color: slice.color, value: amount(slice), label: slice.name }]}
               width={size.width}
             />
