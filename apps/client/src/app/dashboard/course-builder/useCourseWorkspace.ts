@@ -1,9 +1,10 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef } from 'react';
 import api, { errorMessage } from '@/lib/api';
 import { useAlerts } from '@/contexts/AlertContext';
 import { useRealtimeEvent, useRealtimeReconnect } from '@/contexts/RealtimeContext';
+import { useLoaded } from '@/hooks/useLoaded';
 import type { Course, CourseStatus } from '@/types/models';
 import { changedFields, deletionWarning, publishBlocker, unpublishWarning } from './components/course-changes';
 import { useCoverEditor } from './useCoverEditor';
@@ -27,38 +28,24 @@ async function enrolledCount(courseGuid: string): Promise<number | null> {
  */
 export function useCourseWorkspace(courseGuid: string, onRemoved: () => void) {
   const { showAlert, showConfirmation, notify } = useAlerts();
-  const [course, setCourse] = useState<Course | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const fetchCourse = useCallback(async () => {
+    const { data } = await api.get<Course>(`/courses/${courseGuid}/manage`);
+    return data;
+  }, [courseGuid]);
+  const { data: course, error, retry, refresh, update } = useLoaded(fetchCourse, 'No se pudo abrir el curso.');
   const latest = useRef(course);
   latest.current = course;
 
-  const reload = useCallback(async () => {
-    setError(null);
-    try {
-      const { data } = await api.get<Course>(`/courses/${courseGuid}/manage`);
-      setCourse(data);
-    } catch (failure) {
-      setError(errorMessage(failure, 'No se pudo abrir el curso.'));
-    }
-  }, [courseGuid]);
-
-  useEffect(() => {
-    void reload();
-  }, [reload]);
-
+  // Sólo los avisos de este curso: los demás no cambian lo que se ve.
   useRealtimeEvent('course:updated', (data) => {
-    if ((data as { guid?: string }).guid === courseGuid) void reload();
+    if ((data as { guid?: string }).guid === courseGuid) void refresh();
   });
   useRealtimeEvent('course:deleted', (data) => {
     if ((data as { guid?: string }).guid !== courseGuid) return;
     notify.info('El curso se ha eliminado');
     onRemoved();
   });
-  useRealtimeReconnect(() => void reload());
-
-  const update = useCallback((change: (current: Course) => Course) => {
-    setCourse((current) => current && change(current));
-  }, []);
+  useRealtimeReconnect(() => void refresh());
 
   /** Ejecuta un cambio y avisa si falla, con el mensaje de la API tal cual. */
   const attempt = useCallback(
@@ -130,7 +117,8 @@ export function useCourseWorkspace(courseGuid: string, onRemoved: () => void) {
   return {
     course,
     error,
-    reload,
+    retry,
+    refresh,
     update,
     attempt,
     saveFields,

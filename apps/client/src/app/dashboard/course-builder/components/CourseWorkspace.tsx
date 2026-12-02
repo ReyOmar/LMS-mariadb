@@ -38,7 +38,7 @@ export function CourseWorkspace({ courseGuid, initialSelection }: Props) {
 
   if (!workspace.course) {
     return workspace.error ? (
-      <LoadFailed message={workspace.error} onRetry={() => void workspace.reload()} />
+      <LoadFailed message={workspace.error} onRetry={() => void workspace.retry()} />
     ) : (
       <PageLoader message="Abriendo el curso..." />
     );

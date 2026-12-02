@@ -33,6 +33,9 @@ export type RealtimeEvent =
   | 'contact:updated'
   | 'certificate:new';
 
+/** Lo que cambia la lista de cursos de la sede: uno nuevo, uno modificado (título, estado, responsable) o uno borrado. */
+export const COURSE_LIST_EVENTS: readonly RealtimeEvent[] = ['course:created', 'course:updated', 'course:deleted'];
+
 /** Un evento tal como llega del servidor. */
 export interface RealtimeMessage<T = unknown> {
   event: RealtimeEvent;

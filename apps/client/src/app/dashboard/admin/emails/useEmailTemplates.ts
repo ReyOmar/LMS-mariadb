@@ -1,9 +1,10 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
 import api, { errorMessage } from '@/lib/api';
 import { useAlerts } from '@/contexts/AlertContext';
 import { useInFlight } from '@/hooks/useInFlight';
+import { useLoaded } from '@/hooks/useLoaded';
 import type { EmailEvent, EmailTemplate } from '@/types/models';
 import type { TemplateContent } from './components/useTemplateEditor';
 
@@ -14,30 +15,25 @@ function withTemplate(events: EmailEvent[], updated: EmailTemplate): EmailEvent[
   }));
 }
 
+async function fetchEvents(): Promise<EmailEvent[]> {
+  const { data } = await api.get<EmailEvent[]>('/email-templates/events');
+  return Array.isArray(data) ? data : [];
+}
+
 export function useEmailTemplates() {
   const { showAlert, notify } = useAlerts();
-  const [events, setEvents] = useState<EmailEvent[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const {
+    data: events,
+    error,
+    retry,
+    update: updateEvents,
+  } = useLoaded(fetchEvents, 'No se pudieron cargar los eventos de correo.');
   const [saving, setSaving] = useState(false);
   const toggling = useInFlight<number>();
 
-  const load = useCallback(async () => {
-    setError(null);
-    try {
-      const { data } = await api.get<EmailEvent[]>('/email-templates/events');
-      setEvents(Array.isArray(data) ? data : []);
-    } catch (failure) {
-      setError(errorMessage(failure, 'No se pudieron cargar los eventos de correo.'));
-    }
-  }, []);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
-
   const update = async (id: number, changes: Partial<EmailTemplate>) => {
     const { data } = await api.put<EmailTemplate>(`/email-templates/${id}`, changes);
-    setEvents((current) => current && withTemplate(current, data));
+    updateEvents((current) => withTemplate(current, data));
   };
 
   const toggleActive = (template: EmailTemplate) =>
@@ -65,5 +61,5 @@ export function useEmailTemplates() {
     }
   };
 
-  return { events, error, retry: load, saving, isToggling: toggling.has, toggleActive, saveTemplate };
+  return { events, error, retry, saving, isToggling: toggling.has, toggleActive, saveTemplate };
 }

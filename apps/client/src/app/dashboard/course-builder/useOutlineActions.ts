@@ -17,7 +17,7 @@ import {
 import type { CourseWorkspace } from './useCourseWorkspace';
 
 /** Módulos y recursos del temario: crear, renombrar, borrar y reordenar. */
-export function useOutlineActions({ course, reload, update, attempt }: CourseWorkspace) {
+export function useOutlineActions({ course, refresh, update, attempt }: CourseWorkspace) {
   const { showConfirmation } = useAlerts();
   const creating = useInFlight<'module'>();
   const courseGuid = course?.guid;
@@ -28,7 +28,7 @@ export function useOutlineActions({ course, reload, update, attempt }: CourseWor
       const created = await attempt('No se pudo crear el módulo', async () => {
         await api.post(`/courses/${courseGuid}/modules`, { title });
       });
-      if (created) await reload();
+      if (created) await refresh();
     });
 
   /** @returns Si el módulo queda con ese nombre. */
@@ -68,7 +68,7 @@ export function useOutlineActions({ course, reload, update, attempt }: CourseWor
     const saved = await attempt('No se pudo guardar el nuevo orden', async () => {
       await api.patch(`/courses/modules/${moduleGuid}/resources/order`, { guids: resourceOrder(moved, moduleGuid) });
     });
-    if (!saved) await reload();
+    if (!saved) await refresh();
   };
 
   /** Como `moveResource`, para los módulos del curso. */
@@ -80,7 +80,7 @@ export function useOutlineActions({ course, reload, update, attempt }: CourseWor
     const saved = await attempt('No se pudo guardar el nuevo orden', async () => {
       await api.patch(`/courses/${course.guid}/modules/order`, { guids: moduleOrder(moved) });
     });
-    if (!saved) await reload();
+    if (!saved) await refresh();
   };
 
   return { createModule, renameModule, deleteModule, deleteResource, moveResource, moveModule };

@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { ChevronDown, History, Loader2 } from 'lucide-react';
 import api, { errorMessage } from '@/lib/api';
 import { useAlerts } from '@/contexts/AlertContext';
-import { useConfig } from '@/contexts/ConfigContext';
+import { LoadFailed } from '@/components/ui/LoadFailed';
+import { useLoaded } from '@/hooks/useLoaded';
 import { legalVersionLabel } from '@/lib/legal';
 import type { EditableField } from '../landing-fields';
 
@@ -17,29 +18,26 @@ interface LegalVersionSummary {
 /** Cada campo legal tal como se publicó; `null` es el texto de serie. */
 type LegalVersionDetail = Record<string, string | null>;
 
-/** Versiones legales publicadas, de sólo lectura: son la prueba de lo que aceptó cada persona. */
+async function fetchVersions(): Promise<LegalVersionSummary[]> {
+  const { data } = await api.get<LegalVersionSummary[]>('/settings/legal-versions');
+  return data;
+}
+
+/**
+ * Versiones legales publicadas, de sólo lectura: son la prueba de lo que aceptó cada persona.
+ *
+ * No hace falta seguir las que se publican con la pantalla abierta: cada versión nueva hay que
+ * aceptarla, y el aviso para hacerlo sustituye a la pantalla, que al volver carga la lista de nuevo.
+ */
 export function LegalVersionHistory({ fields }: { fields: EditableField[] }) {
-  const { config } = useConfig();
   const { notify } = useAlerts();
-  const [versions, setVersions] = useState<LegalVersionSummary[] | null>(null);
+  const {
+    data: versions,
+    error,
+    retry,
+  } = useLoaded(fetchVersions, 'No se pudieron cargar las versiones de los textos legales.');
   const [openId, setOpenId] = useState<number | null>(null);
   const [details, setDetails] = useState<Record<number, LegalVersionDetail>>({});
-
-  const publishedVersion = config?.legalUpdatedAt;
-  useEffect(() => {
-    let active = true;
-    api
-      .get<LegalVersionSummary[]>('/settings/legal-versions')
-      .then(({ data }) => active && setVersions(data))
-      .catch((error) => {
-        if (!active) return;
-        setVersions([]);
-        notify.error('No se pudieron cargar las versiones de los textos legales', errorMessage(error));
-      });
-    return () => {
-      active = false;
-    };
-  }, [publishedVersion, notify]);
 
   const toggle = async (id: number) => {
     if (openId === id) {
@@ -51,10 +49,10 @@ export function LegalVersionHistory({ fields }: { fields: EditableField[] }) {
     try {
       const { data } = await api.get<LegalVersionDetail>(`/settings/legal-versions/${id}`);
       setDetails((prev) => ({ ...prev, [id]: data }));
-    } catch (error) {
+    } catch (failure) {
       // Entretanto se pudo abrir otra versión, que se deja abierta.
       setOpenId((current) => (current === id ? null : current));
-      notify.error('No se pudo abrir la versión', errorMessage(error));
+      notify.error('No se pudo abrir la versión', errorMessage(failure));
     }
   };
 
@@ -69,7 +67,11 @@ export function LegalVersionHistory({ fields }: { fields: EditableField[] }) {
       </p>
 
       {versions === null ? (
-        <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+        error ? (
+          <LoadFailed message={error} onRetry={() => void retry()} />
+        ) : (
+          <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+        )
       ) : versions.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           Todavía no hay versiones registradas. Se registra una cada vez que se guarda un cambio en esta pestaña.

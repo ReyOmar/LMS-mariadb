@@ -1,7 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import api, { errorMessage } from '@/lib/api';
+import { useCallback, useMemo } from 'react';
+import api from '@/lib/api';
+import { useLoaded } from '@/hooks/useLoaded';
 
 interface SignatureSettings {
   /** URL firmada, porque la carpeta de firmas es reservada; al guardar se envía la clave. */
@@ -23,29 +24,27 @@ function toRequest(changes: Partial<SignatureDraft>) {
   return Object.fromEntries(Object.entries(changes).map(([field, value]) => [field, value || null]));
 }
 
+async function fetchSignature(): Promise<SignatureSettings> {
+  const { data } = await api.get<SignatureSettings>('/settings/signature');
+  return data;
+}
+
 /** Firma del examinador en sesión: la guardada y cómo guardar sus cambios. */
 export function useSignatureSettings() {
-  const [settings, setSettings] = useState<SignatureSettings | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const {
+    data: settings,
+    error,
+    retry,
+    update,
+  } = useLoaded(fetchSignature, 'No se pudieron cargar los datos de firma.');
 
-  const load = useCallback(async () => {
-    setError(null);
-    try {
-      const { data } = await api.get<SignatureSettings>('/settings/signature');
-      setSettings(data);
-    } catch (failure) {
-      setError(errorMessage(failure, 'No se pudieron cargar los datos de firma.'));
-    }
-  }, []);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
-
-  const persist = useCallback(async (changes: Partial<SignatureDraft>) => {
-    const { data } = await api.post<SignatureSettings>('/settings/signature', toRequest(changes));
-    setSettings(data);
-  }, []);
+  const persist = useCallback(
+    async (changes: Partial<SignatureDraft>) => {
+      const { data } = await api.post<SignatureSettings>('/settings/signature', toRequest(changes));
+      update(() => data);
+    },
+    [update],
+  );
 
   const saved = useMemo<SignatureDraft | null>(
     () =>
@@ -61,7 +60,7 @@ export function useSignatureSettings() {
     saved,
     fullName: settings ? `${settings.firstName} ${settings.lastName}` : '',
     error,
-    retry: load,
+    retry,
     persist,
   };
 }

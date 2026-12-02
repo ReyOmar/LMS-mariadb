@@ -19,6 +19,26 @@ test('una carga que falla se recupera sola, sin avisos', async ({ page, signIn }
   await expect(errorToasts(page)).toHaveCount(0);
 });
 
+test('si el historial legal no carga, lo dice en vez de mostrarlo vacío', async ({ page, signIn }) => {
+  await signIn('admin');
+  let failing = true;
+  await page.route('**/api/settings/legal-versions', (route) =>
+    failing ? route.fulfill(UNAVAILABLE) : route.continue(),
+  );
+  await page.goto('/dashboard/admin/landing-settings');
+  await page.getByRole('tab', { name: 'Textos legales' }).click();
+
+  // Sin la lista no se sabe si hay versiones: decir que no hay ninguna sería falso.
+  await expect(page.getByText('No se pudo cargar')).toBeVisible();
+  await expect(page.getByText(/Todavía no hay versiones registradas/)).toHaveCount(0);
+  await expect(errorToasts(page)).toHaveCount(0);
+
+  failing = false;
+  await page.getByRole('button', { name: 'Reintentar' }).click();
+  await expect(page.getByText('No se pudo cargar')).toHaveCount(0);
+  await expect(page.getByText(/Todavía no hay versiones registradas|Vigente/).first()).toBeVisible();
+});
+
 test('un refresco en segundo plano que falla no avisa ni borra lo que se ve', async ({ page, signIn }) => {
   await signIn('admin');
   await page.goto('/dashboard');

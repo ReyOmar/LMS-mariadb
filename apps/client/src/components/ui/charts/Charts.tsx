@@ -2,8 +2,6 @@
 
 import type { ReactNode } from 'react';
 import {
-  Area,
-  AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
@@ -330,39 +328,6 @@ export function BarsByThreshold({
         ))}
       </Bar>
     </BarChart>
-  );
-}
-
-/** Dos áreas superpuestas con degradado. Se usa para la actividad de la última semana. */
-export function ActivityAreas({ data, series }: { data: GroupedSeries[]; series: ChartSeries[] }) {
-  const format = useNumberFormat();
-  return (
-    <AreaChart {...FILL} data={data} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-      <defs>
-        {series.map((item) => (
-          <linearGradient key={item.dataKey} id={`gradient-${item.dataKey}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={item.color} stopOpacity={0.3} />
-            <stop offset="100%" stopColor={item.color} stopOpacity={0} />
-          </linearGradient>
-        ))}
-      </defs>
-      <CartesianGrid {...GRID} />
-      <XAxis dataKey="name" {...AXIS} dy={8} />
-      <YAxis allowDecimals={false} {...AXIS} tickFormatter={format} />
-      <Tooltip {...TOOLTIP} formatter={format} />
-      {series.map((item) => (
-        <Area
-          key={item.dataKey}
-          type="monotone"
-          dataKey={item.dataKey}
-          name={item.label}
-          stroke={item.color}
-          strokeWidth={2}
-          fill={`url(#gradient-${item.dataKey})`}
-          isAnimationActive={false}
-        />
-      ))}
-    </AreaChart>
   );
 }
 

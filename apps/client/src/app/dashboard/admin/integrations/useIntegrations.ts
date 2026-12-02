@@ -6,7 +6,7 @@ import { useAlerts } from '@/contexts/AlertContext';
 import { plural } from '@/lib/text';
 import { useInFlight } from '@/hooks/useInFlight';
 import { useLiveData } from '@/hooks/useLiveData';
-import type { RealtimeEvent } from '@/lib/realtime/events';
+import { COURSE_LIST_EVENTS, type RealtimeEvent } from '@/lib/realtime/events';
 import type { CallbackTest, Infraction, IntegrationClient, IssuedIntegrationKey, WaitingRequest } from '@/types/models';
 import type { CourseOption } from './components/Infractions';
 
@@ -15,7 +15,6 @@ import type { CourseOption } from './components/Infractions';
  * horaria— y con su curso, que puede cambiar o borrarse en otra pantalla.
  */
 const INFRACTION_EVENTS: readonly RealtimeEvent[] = ['integration:changed', 'course:updated', 'course:deleted'];
-const COURSE_EVENTS: readonly RealtimeEvent[] = ['course:created', 'course:updated', 'course:deleted'];
 /** Los sistemas conectados cambian aquí, al usarlos y cuando sus avisos empiezan o dejan de fallar. */
 export const INTEGRATION_CLIENT_EVENTS: readonly RealtimeEvent[] = ['integration:changed'];
 
@@ -48,7 +47,7 @@ export function useIntegrations() {
     INTEGRATION_CLIENT_EVENTS,
   );
   const infractions = useLiveData(fetchInfractions, 'No se pudieron cargar las infracciones.', INFRACTION_EVENTS);
-  const courses = useLiveData(fetchCourses, 'No se pudieron cargar los cursos de la sede.', COURSE_EVENTS);
+  const courses = useLiveData(fetchCourses, 'No se pudieron cargar los cursos de la sede.', COURSE_LIST_EVENTS);
   const busy = useInFlight<string>();
   /** La clave recién generada: se enseña una vez y se olvida al cerrar el aviso. */
   const [issued, setIssued] = useState<IssuedIntegrationKey | null>(null);

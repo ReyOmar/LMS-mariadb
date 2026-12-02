@@ -54,7 +54,7 @@ export interface ExaminerToday {
 }
 
 /** Entregas ordenadas de la que más espera a la más reciente. */
-export function oldestFirst(submissions: ExaminerSubmission[]): ExaminerSubmission[] {
+function oldestFirst(submissions: ExaminerSubmission[]): ExaminerSubmission[] {
   return [...submissions].sort((a, b) => Date.parse(a.submittedAt ?? '') - Date.parse(b.submittedAt ?? ''));
 }
 

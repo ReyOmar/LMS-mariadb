@@ -32,15 +32,10 @@ export const BarsByThreshold = dynamic(() => import('./Charts').then((m) => m.Ba
   loading,
 });
 
-export const ActivityAreas = dynamic(() => import('./Charts').then((m) => m.ActivityAreas), {
-  ssr: false,
-  loading,
-});
-
 export const ProgressLine = dynamic(() => import('./Charts').then((m) => m.ProgressLine), {
   ssr: false,
   loading,
 });
 
 export type { Slice, ChartSeries, GroupedSeries, RangeBucket } from './Charts';
-export { COLOR, breakdownColor } from './palette';
+export { COLOR } from './palette';
