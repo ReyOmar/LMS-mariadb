@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
 import { ACCOUNTS, JOURNEY } from './fixtures/data';
+import { accessibilityViolations } from './support/accessibility';
 import { errorToasts, expect, loaded, test } from './support/session';
 
 /**
@@ -72,6 +73,10 @@ test('el examinador la califica con nota de aprobado', async ({ page, signIn }) 
 
   await expect(page.getByRole('button', { name: 'Editar calificación' })).toBeVisible();
   await expect(errorToasts(page)).toHaveCount(0);
+  // Con la entrega calificada salen las marcas verdes de «al día» y «calificada», que también
+  // tienen que leerse bien: las revisiones de cada pantalla las ven antes de que haya ninguna.
+  await expect(page.getByText('Al día').first()).toBeVisible();
+  expect(await accessibilityViolations(page)).toEqual([]);
 });
 
 test('recibe su certificado en PDF, y cualquiera comprueba que es auténtico', async ({ page, signIn, browser }) => {

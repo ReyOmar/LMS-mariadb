@@ -104,7 +104,7 @@ function Badge({ pending, graded, large = false }: { pending: number; graded: nu
   if (graded > 0) {
     return (
       <span
-        className={`bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-bold rounded-full flex items-center gap-1 ${size}`}
+        className={`bg-emerald-500/10 text-emerald-800 dark:text-emerald-400 font-bold rounded-full flex items-center gap-1 ${size}`}
       >
         {large && <Check className="h-3 w-3" />} Al día
       </span>

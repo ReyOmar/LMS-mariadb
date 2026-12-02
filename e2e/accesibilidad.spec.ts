@@ -1,5 +1,5 @@
-import AxeBuilder from '@axe-core/playwright';
 import type { AccountName } from './fixtures/data';
+import { accessibilityViolations } from './support/accessibility';
 import { expect, loaded, test } from './support/session';
 
 /** Una pantalla de cada tipo por rol: tableros, listas con filtros, gráficas y tablas. */
@@ -18,7 +18,6 @@ for (const [account, path] of SCREENS) {
     await signIn(account);
     await page.goto(path);
     await loaded(page);
-    const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
-    expect(violations.map((violation) => `${violation.id}: ${violation.nodes[0]?.html}`)).toEqual([]);
+    expect(await accessibilityViolations(page)).toEqual([]);
   });
 }
