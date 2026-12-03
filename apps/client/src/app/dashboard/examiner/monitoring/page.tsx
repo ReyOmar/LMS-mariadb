@@ -12,7 +12,7 @@ import { PageLoader } from '@/components/ui/PageLoader';
 import { LoadFailed } from '@/components/ui/LoadFailed';
 import { EmptyState } from '@/components/ui/EmptyState';
 import type { MonitoringSummary } from '@/types/models';
-import { PageHeading } from '../components/PageHeading';
+import { AREA, PageHeading } from '@/components/ui/PageHeading';
 import { SearchAndFilter } from '../components/SearchAndFilter';
 import { PagedListArea } from '../components/PagedListArea';
 import { MonitoringOverview } from './components/MonitoringOverview';
@@ -60,9 +60,10 @@ export default function StudentMonitoringPage() {
   return (
     <div className="animate-in slide-in-from-bottom-4 duration-700">
       <PageHeading
-        icon={Users}
+        eyebrow={AREA.evaluation}
         title="Monitoreo de estudiantes"
-        description="Seguimiento del progreso de los estudiantes con cursos en curso. Quien ya obtuvo el certificado de un curso deja de aparecer en él."
+        lead="Seguimiento del progreso de los estudiantes con cursos en curso. Quien ya obtuvo el certificado de un curso deja de aparecer en él."
+        className="mb-6 sm:mb-8"
       />
 
       {/* Sin cursos asignados no hay nada que medir ni que buscar: un único aviso. */}

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Mail } from 'lucide-react';
+import { AREA, PageHeading } from '@/components/ui/PageHeading';
 import { PageLoader } from '@/components/ui/PageLoader';
 import { LoadFailed } from '@/components/ui/LoadFailed';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -45,16 +46,12 @@ export default function EmailTemplatesPage() {
 
   return (
     <div className="animate-in fade-in duration-700">
-      <header className="mb-6 sm:mb-8">
-        <h1 className="text-xl sm:text-3xl font-bold tracking-tight flex items-center gap-3">
-          <Mail className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
-          Plantillas de correo
-        </h1>
-        <p className="text-muted-foreground mt-1 text-sm sm:text-base">
-          Administra los correos automáticos de la sede{countryName ? ` de ${countryName}` : ''}. Cada sede tiene sus
-          propias plantillas: lo que cambies aquí no afecta a la otra.
-        </p>
-      </header>
+      <PageHeading
+        eyebrow={AREA.siteSettings}
+        title="Plantillas de correo"
+        lead={`Administra los correos automáticos de la sede${countryName ? ` de ${countryName}` : ''}. Cada sede tiene sus propias plantillas: lo que cambies aquí no afecta a la otra.`}
+        className="mb-6 sm:mb-8"
+      />
 
       <div className="space-y-6 animate-in slide-in-from-bottom-6 duration-500">
         <EmailStats events={events} />

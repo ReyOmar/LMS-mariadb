@@ -108,7 +108,7 @@ export function ExaminerToday() {
                       ? `${data.inactive} ${plural(data.inactive, 'estudiante lleva', 'estudiantes llevan')} más de ${data.inactiveDays} días sin entrar`
                       : `Todos entraron en los últimos ${data.inactiveDays} días`
                   }
-                  detail="Con un curso en marcha en tus asignaciones"
+                  detail="Con un curso en marcha de los que tienes asignados"
                   actions={
                     <Link href={MONITORING} className={AGENDA_BUTTON.outline}>
                       Ver monitoreo
@@ -295,7 +295,7 @@ function CoursesPanel({ data }: { data: Today }) {
         })
       )}
       <Link href="/dashboard/examiner/courses" className={`${AGENDA_BUTTON.outline} mt-4 w-full justify-center`}>
-        Ver mis asignaciones
+        Ver mis cursos
       </Link>
     </SidePanel>
   );

@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { BookMarked, SearchX, Users } from 'lucide-react';
+import { SearchX, Users } from 'lucide-react';
+import { AREA, PageHeading } from '@/components/ui/PageHeading';
 import { PageLoader } from '@/components/ui/PageLoader';
 import { LoadFailed } from '@/components/ui/LoadFailed';
 import { useSession } from '@/contexts/SessionContext';
@@ -44,14 +45,12 @@ export default function CourseAssignmentPage() {
 
   return (
     <div className="animate-in fade-in duration-700 max-w-7xl mx-auto">
-      <header className="mb-6 sm:mb-8">
-        <h1 className="text-xl sm:text-3xl font-bold tracking-tight text-foreground flex items-center gap-3">
-          <BookMarked className="h-6 w-6 sm:h-8 sm:w-8 text-primary" /> Asignación y matrículas
-        </h1>
-        <p className="text-muted-foreground mt-1">
-          Selecciona un curso para matricular estudiantes o asignar un examinador.
-        </p>
-      </header>
+      <PageHeading
+        eyebrow={AREA.siteAdmin}
+        title="Asignación y matrículas"
+        lead="Selecciona un curso para matricular estudiantes o asignar un examinador."
+        className="mb-6 sm:mb-8"
+      />
 
       <div className="flex flex-col lg:flex-row gap-6 min-h-[calc(var(--shell-content-h)-10rem)] lg:h-[calc(var(--shell-content-h)-10rem)]">
         <CourseDirectory

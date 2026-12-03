@@ -23,11 +23,11 @@ import {
   chartLabel,
   pointerIn,
   useActiveMark,
-  useElementSize,
   useNumberFormat,
   type LegendItem,
   type ScreenPoint,
 } from './ChartFrame';
+import { useElementSize } from '@/hooks/useElementSize';
 import { colorByThreshold } from './palette';
 import type { ChartSeries, GroupedSeries, RangeBucket } from './types';
 

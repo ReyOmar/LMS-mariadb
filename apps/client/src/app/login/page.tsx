@@ -1,12 +1,11 @@
 'use client';
 
-import { Suspense, useEffect, useState, type ReactNode } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { fileUrlFor, isLogoutReason, loginUrl, safeNextPath } from '@/lib/api';
+import { isLogoutReason, loginUrl, safeNextPath } from '@/lib/api';
 import { isCountry } from '@/lib/country';
 import { useCountry } from '@/contexts/CountryContext';
-import { useConfig } from '@/contexts/ConfigContext';
-import { ThemeToggle } from '@/components/ui/ThemeToggle';
+import { AuthFrame } from '@/components/layout/AuthCard';
 import { AccessPanel } from '@/components/access/AccessPanel';
 import LoginLoading from './loading';
 
@@ -21,7 +20,6 @@ export default function LoginPage() {
 function LoginContent() {
   const params = useSearchParams();
   const { ready: countryReady, selectCountry } = useCountry();
-  const { config } = useConfig();
 
   /** Página a la que volver tras entrar, como la de un enlace de correo abierto sin sesión. */
   const [next] = useState(() => safeNextPath(params?.get('next')));
@@ -45,30 +43,8 @@ function LoginContent() {
   if (!countryReady) return <LoginLoading />;
 
   return (
-    <LoginFrame backgroundUrl={fileUrlFor(config?.loginBackgroundUrl)}>
+    <AuthFrame>
       <AccessPanel destination={next ?? '/dashboard'} logoutReason={logoutReason} />
-    </LoginFrame>
-  );
-}
-
-/** Fondo de la sede (o los degradados de serie) y la tarjeta centrada del formulario. */
-function LoginFrame({ backgroundUrl, children }: { backgroundUrl: string | null; children: ReactNode }) {
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-muted/30 p-4 relative overflow-hidden">
-      <div className="absolute top-4 right-4 z-20">
-        <ThemeToggle />
-      </div>
-      {backgroundUrl ? (
-        <img src={backgroundUrl} alt="" className="absolute inset-0 w-full h-full object-cover z-0" />
-      ) : (
-        <>
-          <div className="absolute top-[-10%] left-[-10%] w-[40vw] h-[40vw] rounded-full bg-primary/20 blur-[100px] z-0" />
-          <div className="absolute bottom-[-10%] right-[-10%] w-[40vw] h-[40vw] rounded-full bg-secondary/30 blur-[100px] z-0" />
-        </>
-      )}
-      <div className="w-full max-w-md bg-card border border-border/50 rounded-3xl shadow-xl p-6 sm:p-8 relative z-10 backdrop-blur-sm">
-        {children}
-      </div>
-    </div>
+    </AuthFrame>
   );
 }

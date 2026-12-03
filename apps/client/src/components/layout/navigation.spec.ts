@@ -15,7 +15,7 @@ describe('pageNameOf', () => {
     expect(pageNameOf('/dashboard', 'student')).toBe('Hoy');
     expect(pageNameOf('/dashboard', 'teacher')).toBe('Hoy');
     expect(pageNameOf('/dashboard', 'admin')).toBe('Hoy');
-    expect(pageNameOf('/dashboard/examiner/courses', 'teacher')).toBe('Mis asignaciones');
+    expect(pageNameOf('/dashboard/examiner/courses', 'teacher')).toBe('Mis cursos');
   });
 
   it('una pantalla interior lleva el nombre de la que la contiene', () => {

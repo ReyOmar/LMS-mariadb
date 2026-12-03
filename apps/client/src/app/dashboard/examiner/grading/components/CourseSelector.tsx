@@ -1,14 +1,6 @@
 'use client';
 
-import {
-  BarChart3,
-  BookCheck,
-  Check,
-  FileText,
-  Image as ImageIcon,
-  PieChart as PieChartIcon,
-  Star,
-} from 'lucide-react';
+import { BarChart3, Check, FileText, Image as ImageIcon, PieChart as PieChartIcon, Star } from 'lucide-react';
 import { CourseCover } from '@/components/features/CourseCover';
 import { useCountry } from '@/contexts/CountryContext';
 import { formatNumber } from '@/lib/country';
@@ -28,7 +20,6 @@ interface Props {
 export function CourseSelector({ courses, onPick }: Props) {
   return (
     <CourseDirectory
-      icon={BookCheck}
       title="Calificación de entregas"
       description="Selecciona un curso para ver y calificar las entregas de los estudiantes."
       courses={courses}

@@ -9,7 +9,7 @@ import { imageUploadWarning, uploadImage } from '@/lib/image-upload';
 import { PageLoader } from '@/components/ui/PageLoader';
 import { LoadFailed } from '@/components/ui/LoadFailed';
 import { UnsavedChangesBar } from '@/components/ui/UnsavedChangesBar';
-import { PageHeading } from '../components/PageHeading';
+import { AREA, PageHeading } from '@/components/ui/PageHeading';
 import { useSignatureSettings, type SignatureDraft } from './useSignatureSettings';
 import { SectionCard } from '@/components/ui/SectionCard';
 import { SignatureImage } from './components/SignatureImage';
@@ -60,9 +60,9 @@ export default function ExaminerSignature() {
   return (
     <div className="space-y-8 pb-28 animate-in fade-in duration-300">
       <PageHeading
-        icon={FileSignature}
+        eyebrow={AREA.evaluation}
         title="Mi firma"
-        description="Configura tu firma escaneada, nombre y cargo para los certificados de tus cursos asignados."
+        lead="Configura tu firma escaneada, nombre y cargo para los certificados de tus cursos asignados."
       />
 
       <SectionCard icon={Upload} title="Imagen de firma escaneada" padded={false}>

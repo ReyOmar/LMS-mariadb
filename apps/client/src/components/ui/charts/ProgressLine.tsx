@@ -12,10 +12,10 @@ import {
   chartLabel,
   pointerIn,
   useActiveMark,
-  useElementSize,
   useNumberFormat,
   type ScreenPoint,
 } from './ChartFrame';
+import { useElementSize } from '@/hooks/useElementSize';
 import { COLOR } from './palette';
 import type { GroupedSeries } from './types';
 

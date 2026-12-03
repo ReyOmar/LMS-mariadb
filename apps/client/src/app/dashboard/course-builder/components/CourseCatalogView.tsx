@@ -1,11 +1,11 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { BookOpen } from 'lucide-react';
 import api, { errorMessage } from '@/lib/api';
 import { useSession } from '@/contexts/SessionContext';
 import { useAlerts } from '@/contexts/AlertContext';
 import { useInFlight } from '@/hooks/useInFlight';
+import { AREA, PageHeading } from '@/components/ui/PageHeading';
 import { PageLoader } from '@/components/ui/PageLoader';
 import { LoadFailed } from '@/components/ui/LoadFailed';
 import { CourseCatalog } from '@/components/features/CourseCatalog';
@@ -42,13 +42,12 @@ export function CourseCatalogView() {
 
   return (
     <div className="animate-in slide-in-from-bottom-4 duration-700">
-      <header className="mb-6 sm:mb-8">
-        <h1 className="text-xl sm:text-3xl font-bold tracking-tight text-foreground flex items-center gap-3">
-          <BookOpen className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
-          Gestión de cursos
-        </h1>
-        <p className="text-muted-foreground mt-1">Crea los cursos y organízalos en módulos y recursos.</p>
-      </header>
+      <PageHeading
+        eyebrow={AREA.siteAdmin}
+        title="Gestión de cursos"
+        lead="Crea los cursos y organízalos en módulos y recursos."
+        className="mb-6 sm:mb-8"
+      />
 
       {catalog.courses.length === 0 ? (
         <NoCourses onCreate={createCourse} />

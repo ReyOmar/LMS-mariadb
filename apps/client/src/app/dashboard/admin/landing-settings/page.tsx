@@ -1,9 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { Globe } from 'lucide-react';
 import type { CountrySettings } from '@/contexts/ConfigContext';
 import { useCountry } from '@/contexts/CountryContext';
+import { AREA, PageHeading } from '@/components/ui/PageHeading';
 import { PageLoader } from '@/components/ui/PageLoader';
 import { UnsavedChangesBar } from '@/components/ui/UnsavedChangesBar';
 import { useCountrySettingsDraft } from '../useCountrySettingsDraft';
@@ -22,16 +22,12 @@ export default function LandingSettingsPage() {
 
   return (
     <div className="max-w-4xl mx-auto pb-28">
-      <header className="mb-8">
-        <h1 className="text-xl sm:text-3xl font-bold tracking-tight flex items-center gap-3">
-          <Globe className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
-          Portada pública
-        </h1>
-        <p className="text-muted-foreground mt-2">
-          Contenido de la página de inicio de la sede{countryName ? ` de ${countryName}` : ''}. Los visitantes que
-          elijan la otra sede verán textos distintos.
-        </p>
-      </header>
+      <PageHeading
+        eyebrow={AREA.siteSettings}
+        title="Portada pública"
+        lead={`Contenido de la página de inicio de la sede${countryName ? ` de ${countryName}` : ''}. Los visitantes que elijan la otra sede verán textos distintos.`}
+        className="mb-8"
+      />
 
       <div className="flex flex-wrap gap-2 mb-6" role="tablist">
         {LANDING_TABS.map((item) => {

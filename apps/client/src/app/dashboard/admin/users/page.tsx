@@ -1,9 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Users } from 'lucide-react';
 import { useSession } from '@/contexts/SessionContext';
 import { useCountry } from '@/contexts/CountryContext';
+import { AREA, PageHeading } from '@/components/ui/PageHeading';
 import { PageLoader } from '@/components/ui/PageLoader';
 import { useDebounce } from '@/hooks/useDebounce';
 import { formatNumber } from '@/lib/country';
@@ -56,22 +56,24 @@ export default function UsersPage() {
 
   return (
     <div className="animate-in fade-in duration-700">
-      <header className="mb-6 sm:mb-8">
-        <h1 className="text-xl sm:text-3xl font-bold tracking-tight flex items-center gap-2 sm:gap-3 flex-wrap">
-          <Users className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
-          Usuarios
-          {accounts.totals && (
-            <span className="bg-primary/10 text-primary px-2.5 sm:px-3 py-1 rounded-full text-xs sm:text-sm font-bold">
-              {formatNumber(accounts.totals.registered, country)}{' '}
-              {plural(accounts.totals.registered, 'registrado', 'registrados')}
-            </span>
-          )}
-        </h1>
-        <p className="text-muted-foreground mt-2">
-          Visión global de todas las cuentas organizadas por rol. Haz clic en una cuenta para ver sus datos y sus
-          cursos.
-        </p>
-      </header>
+      <PageHeading
+        eyebrow={AREA.siteAdmin}
+        title="Usuarios"
+        lead={
+          <>
+            {accounts.totals ? (
+              <b>
+                {formatNumber(accounts.totals.registered, country)}{' '}
+                {plural(accounts.totals.registered, 'cuenta registrada', 'cuentas registradas')}
+              </b>
+            ) : (
+              'Todas las cuentas'
+            )}
+            , organizadas por rol. Haz clic en una cuenta para ver sus datos y sus cursos.
+          </>
+        }
+        className="mb-6 sm:mb-8"
+      />
 
       <AccountList
         accounts={accounts}

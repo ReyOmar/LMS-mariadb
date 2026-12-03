@@ -2,6 +2,7 @@
 
 import { MessageSquare, Shield, UserPlus } from 'lucide-react';
 import { useSession } from '@/contexts/SessionContext';
+import { AREA, PageHeading } from '@/components/ui/PageHeading';
 import { PageLoader } from '@/components/ui/PageLoader';
 import { LoadFailed } from '@/components/ui/LoadFailed';
 import { SearchInput } from '@/components/ui/SearchInput';
@@ -22,17 +23,14 @@ export default function MessagesPage() {
 
   return (
     <div className="animate-in fade-in duration-500 h-[var(--shell-content-h)] flex flex-col">
-      <header className="mb-4 sm:mb-6 shrink-0">
-        <h1 className="text-xl sm:text-3xl font-bold tracking-tight flex items-center gap-3">
-          <MessageSquare className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
-          Mensajes
-        </h1>
-        <p className="text-muted-foreground mt-1.5">
-          {isAdmin
-            ? 'Comunicación con las personas de tu sede.'
-            : 'Comunicación exclusiva entre participantes del curso.'}
-        </p>
-      </header>
+      <PageHeading
+        eyebrow={AREA.communication}
+        title="Mensajes"
+        lead={
+          isAdmin ? 'Conversaciones con las personas de tu sede.' : 'Conversaciones con quienes comparten tus cursos.'
+        }
+        className="mb-4 sm:mb-6 shrink-0"
+      />
 
       <div className="flex flex-1 min-h-0 bg-card border border-border rounded-2xl overflow-hidden shadow-sm">
         <aside

@@ -4,7 +4,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Award, Clock, Info } from 'lucide-react';
 import { PageLoader } from '@/components/ui/PageLoader';
-import { PageHeading } from '@/components/ui/PageHeading';
+import { AREA, PageHeading } from '@/components/ui/PageHeading';
 import { LoadFailed } from '@/components/ui/LoadFailed';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useCertificates, type CourseAwaitingGrading } from './useCertificates';
@@ -42,7 +42,7 @@ function StudentCertificates() {
   return (
     <>
       <PageHeading
-        eyebrow="Área de aprendizaje"
+        eyebrow={AREA.learning}
         title="Mis certificados"
         lead="Se emiten al aprobar un curso. Cualquiera puede comprobar que son auténticos con su código."
       />

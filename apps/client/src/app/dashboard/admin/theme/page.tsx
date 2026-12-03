@@ -1,13 +1,14 @@
 'use client';
 
 import { useState } from 'react';
-import { FileUp, GraduationCap, Image as ImageIcon, Palette, RectangleHorizontal, Sparkles, Type } from 'lucide-react';
+import { FileUp, GraduationCap, Image as ImageIcon, RectangleHorizontal, Sparkles, Type } from 'lucide-react';
 import { fileUrlFor } from '@/lib/api';
 import { IMAGE_LIMITS_MB, fileSizeWarning, formatMb, parseLimitMb, uploadLimit } from '@/lib/upload-limits';
 import { imageAccept, imageFormatNames, imageFormatWarning } from '@/lib/image-formats';
 import type { CountrySettings } from '@/contexts/ConfigContext';
 import { useCountry } from '@/contexts/CountryContext';
 import { useAlerts } from '@/contexts/AlertContext';
+import { AREA, PageHeading } from '@/components/ui/PageHeading';
 import { PageLoader } from '@/components/ui/PageLoader';
 import { UnsavedChangesBar } from '@/components/ui/UnsavedChangesBar';
 import { useCountrySettingsDraft } from '../useCountrySettingsDraft';
@@ -76,16 +77,12 @@ export default function ThemePage() {
 
   return (
     <div className="max-w-6xl mx-auto pb-28">
-      <header className="mb-10">
-        <h1 className="text-xl sm:text-3xl font-bold tracking-tight flex items-center gap-3">
-          <Palette className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
-          Tema y apariencia
-        </h1>
-        <p className="text-muted-foreground mt-2">
-          Identidad visual de la sede{countryName ? ` de ${countryName}` : ''}. Cada sede tiene su propia marca y los
-          cambios sólo afectan a esta.
-        </p>
-      </header>
+      <PageHeading
+        eyebrow={AREA.siteSettings}
+        title="Tema y apariencia"
+        lead={`Identidad visual de la sede${countryName ? ` de ${countryName}` : ''}. Cada sede tiene su propia marca y los cambios sólo afectan a esta.`}
+        className="mb-10"
+      />
 
       <Section icon={GraduationCap} title="Identidad de marca">
         <Field

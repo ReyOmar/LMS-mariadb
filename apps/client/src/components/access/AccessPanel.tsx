@@ -8,7 +8,7 @@ import { fileUrlFor, type LogoutReason } from '@/lib/api';
 import { COUNTRY_INFO } from '@/lib/country';
 import { CountryFlag } from '@/components/ui/CountryFlag';
 import { CountrySwitcher } from '@/components/features/CountrySwitcher';
-import { BackToSignIn } from '@/components/layout/AuthCard';
+import { AuthHeading, BackToSignIn } from '@/components/layout/AuthCard';
 import { useCountry } from '@/contexts/CountryContext';
 import { useSession } from '@/contexts/SessionContext';
 import { useConfig } from '@/contexts/ConfigContext';
@@ -239,25 +239,15 @@ function AccessHeader({
   // El aviso de sesión y la confirmación de la solicitud traen su propio icono.
   const showIcon = view !== 'notice' && view !== 'request-sent';
   const Icon = HEADER_ICONS[view] ?? GraduationCap;
-  const Title = titleId ? 'h2' : 'h1';
 
   return (
-    <div className="flex flex-col items-center text-center gap-4 mb-7">
-      {logoUrl && view === 'sign-in' ? (
-        <img src={logoUrl} alt="" className="max-h-20 max-w-[200px] object-contain" />
-      ) : (
-        showIcon && (
-          <div className="h-14 w-14 rounded-2xl bg-primary/10 flex items-center justify-center ring-1 ring-primary/20">
-            <Icon className="h-7 w-7 text-primary" />
-          </div>
-        )
-      )}
-      <div>
-        <Title id={titleId} className="text-2xl font-bold tracking-tight">
-          {TITLES[view]}
-        </Title>
-        <p className="text-sm text-muted-foreground mt-2 leading-relaxed">{description}</p>
-      </div>
-    </div>
+    <AuthHeading
+      icon={showIcon ? Icon : undefined}
+      logoUrl={view === 'sign-in' ? logoUrl : null}
+      title={TITLES[view]}
+      description={description}
+      titleId={titleId}
+      titleAs={titleId ? 'h2' : 'h1'}
+    />
   );
 }

@@ -24,14 +24,14 @@ function CourseBuilder() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const courseGuid = searchParams?.get('course');
-  // El examinador no ve el catálogo de la sede: llega desde «Mis asignaciones» con el curso en la dirección.
+  // El examinador no ve el catálogo de la sede: llega desde «Mis cursos» con el curso en la dirección.
   const sendToAssignments = role === 'teacher' && !courseGuid;
 
   useEffect(() => {
     if (sendToAssignments) router.replace(ASSIGNMENTS_PATH);
   }, [sendToAssignments, router]);
 
-  if (sendToAssignments) return <PageLoader message="Volviendo a tus asignaciones..." />;
+  if (sendToAssignments) return <PageLoader message="Volviendo a tus cursos..." />;
   if (!courseGuid) return <CourseCatalogView />;
 
   return (

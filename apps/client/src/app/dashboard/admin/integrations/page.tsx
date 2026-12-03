@@ -1,6 +1,7 @@
 'use client';
 
 import { Info, Plug, TrafficCone } from 'lucide-react';
+import { AREA, PageHeading } from '@/components/ui/PageHeading';
 import { PageLoader } from '@/components/ui/PageLoader';
 import { LoadFailed } from '@/components/ui/LoadFailed';
 import { SectionCard } from '@/components/ui/SectionCard';
@@ -26,16 +27,11 @@ export default function IntegrationsPage() {
 
   return (
     <div className="animate-in slide-in-from-bottom-4 duration-700 space-y-6">
-      <header>
-        <h1 className="text-xl sm:text-3xl font-bold tracking-tight flex items-center gap-2 sm:gap-3">
-          <Plug className="h-6 w-6 sm:h-8 sm:w-8 text-primary" /> Integraciones
-        </h1>
-        <p className="text-muted-foreground mt-2 text-sm sm:text-base">
-          Otros sistemas, como el del PESV, piden que una persona haga el curso de una infracción, y el campus les avisa
-          cuando lo termina. El curso de cada infracción se busca por su título; si no se encuentra, lo eliges tú una
-          vez.
-        </p>
-      </header>
+      <PageHeading
+        eyebrow={AREA.siteSettings}
+        title="Integraciones"
+        lead="Otros sistemas, como el del PESV, piden que una persona haga el curso de una infracción, y el campus les avisa cuando lo termina. El curso de cada infracción se busca por su título; si no se encuentra, lo eliges tú una vez."
+      />
 
       <SectionCard icon={TrafficCone} title="Infracciones y cursos">
         {infractions.error || courses.error ? (

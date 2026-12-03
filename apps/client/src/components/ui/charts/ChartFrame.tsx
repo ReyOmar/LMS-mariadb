@@ -30,31 +30,6 @@ export function NoData({ message, icon }: { message: string; icon?: ReactNode })
   );
 }
 
-/**
- * Tamaño del contenedor, medido antes de pintar y cada vez que cambia: cada gráfica se dibuja a la
- * medida de su tarjeta. El alto lo fija el panel; el ancho, la rejilla de la página.
- */
-export function useElementSize<T extends HTMLElement>() {
-  const ref = useRef<T>(null);
-  const [size, setSize] = useState({ width: 0, height: 0 });
-
-  useLayoutEffect(() => {
-    const element = ref.current;
-    if (!element) return;
-    const measure = () => {
-      const width = Math.floor(element.clientWidth);
-      const height = Math.floor(element.clientHeight);
-      setSize((current) => (current.width === width && current.height === height ? current : { width, height }));
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-
-  return [ref, size] as const;
-}
-
 interface Active {
   index: number;
   /** Elegida con el teclado: se anuncia a los lectores de pantalla. */

@@ -333,6 +333,14 @@ html {
   --floating-bottom: max(var(--bottom-nav-space), var(--storage-notice-space, 0px));
 }
 
+/* El contenido del campus recorta lo que se le salga, sin hacerse contenedor de desplazamiento:
+   con «clip» lo que va fijo al bajar (la vista previa de los certificados) se queda a la vista.
+   Donde «clip» no existe vale «hidden», que recorta igual. */
+#main-content {
+  overflow: hidden;
+  overflow: clip;
+}
+
 @media (max-width: 1023.98px) {
   :root {
     --shell-header: 3.5rem;

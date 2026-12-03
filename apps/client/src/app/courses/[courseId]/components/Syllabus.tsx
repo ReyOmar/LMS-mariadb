@@ -130,9 +130,7 @@ function ResourceItem({
         }`}
       >
         <ItemIcon className={`h-4 w-4 shrink-0 ${iconColor}`} />
-        <span
-          className={`truncate flex-1 ${completed && !awaitingGrade ? 'italic line-through text-muted-foreground' : ''}`}
-        >
+        <span className={`truncate flex-1 ${completed && !awaitingGrade ? 'text-muted-foreground' : ''}`}>
           {displayTitle(resource)}
         </span>
         {awaitingGrade ? (

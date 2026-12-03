@@ -26,7 +26,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
       <AppHeader counters={counters} />
       <main
         id="main-content"
-        className="relative mx-auto min-h-[calc(100dvh-var(--shell-header))] w-full max-w-7xl overflow-hidden px-4 pb-[var(--shell-pad-bottom)] pt-[var(--shell-pad-top)] sm:px-6 lg:px-8"
+        className="relative mx-auto min-h-[calc(100dvh-var(--shell-header))] w-full max-w-7xl px-4 pb-[var(--shell-pad-bottom)] pt-[var(--shell-pad-top)] sm:px-6 lg:px-8"
       >
         {children}
       </main>

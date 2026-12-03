@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { Check, ShieldAlert } from 'lucide-react';
+import { Check } from 'lucide-react';
+import { AREA, PageHeading } from '@/components/ui/PageHeading';
 import { PageLoader } from '@/components/ui/PageLoader';
 import { LoadFailed } from '@/components/ui/LoadFailed';
 import type { AccessRequest } from '@/types/models';
@@ -24,23 +25,27 @@ export default function AccessRequestsPage() {
 
   return (
     <div className="animate-in slide-in-from-bottom-4 duration-700">
-      <header className="mb-6 sm:mb-8">
-        <h1 className="text-xl sm:text-3xl font-bold tracking-tight flex items-center gap-2 sm:gap-3 flex-wrap">
-          <ShieldAlert className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
-          Solicitudes de acceso{' '}
-          {!error && (
-            <span className="bg-amber-500/10 text-amber-800 dark:text-amber-400 px-2.5 sm:px-3 py-1 rounded-full text-xs sm:text-sm font-bold">
-              {requests.length} {plural(requests.length, 'pendiente', 'pendientes')}
+      <PageHeading
+        eyebrow={AREA.siteAdmin}
+        title="Solicitudes de acceso"
+        lead={
+          <>
+            {!error && (
+              <>
+                <b>
+                  {requests.length} {plural(requests.length, 'pendiente', 'pendientes')}
+                </b>
+                .{' '}
+              </>
+            )}
+            Revisa y valida a mano las solicitudes de registro.{' '}
+            <span className="hidden sm:inline">
+              Al aprobar, la persona recibe por correo una contraseña temporal propia que debe cambiar al entrar.
             </span>
-          )}
-        </h1>
-        <p className="text-muted-foreground mt-2 text-sm sm:text-base">
-          Revisa y valida a mano las solicitudes de registro.{' '}
-          <span className="hidden sm:inline">
-            Al aprobar, la persona recibe por correo una contraseña temporal propia que debe cambiar al entrar.
-          </span>
-        </p>
-      </header>
+          </>
+        }
+        className="mb-6 sm:mb-8"
+      />
 
       {error ? (
         <LoadFailed message={error} onRetry={retry} />

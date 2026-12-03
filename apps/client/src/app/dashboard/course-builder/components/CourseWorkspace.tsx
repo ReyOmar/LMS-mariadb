@@ -57,7 +57,7 @@ export function CourseWorkspace({ courseGuid, initialSelection }: Props) {
         <CourseInUseAlert
           courseTitle={workspace.course.title}
           editor={otherEditor}
-          exitText={isTeacher ? 'Volver a mis asignaciones' : 'Volver a gestión de cursos'}
+          exitText={isTeacher ? 'Volver a mis cursos' : 'Volver a gestión de cursos'}
           onExit={() => leave()}
         />
       )}

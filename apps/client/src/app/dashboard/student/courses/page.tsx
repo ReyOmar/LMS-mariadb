@@ -10,7 +10,7 @@ import { matchesSearch, plural } from '@/lib/text';
 import type { Course } from '@/types/models';
 import { useLiveData } from '@/hooks/useLiveData';
 import { PageLoader } from '@/components/ui/PageLoader';
-import { PageHeading } from '@/components/ui/PageHeading';
+import { AREA, PageHeading } from '@/components/ui/PageHeading';
 import { LoadFailed } from '@/components/ui/LoadFailed';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { SearchInput } from '@/components/ui/SearchInput';
@@ -53,7 +53,7 @@ export default function StudentCoursesPage() {
   return (
     <>
       <PageHeading
-        eyebrow="Área de aprendizaje"
+        eyebrow={AREA.learning}
         title="Mis cursos"
         lead="Los cursos que te asignó tu empresa. Tu avance se guarda solo, también si cambias de dispositivo."
       />

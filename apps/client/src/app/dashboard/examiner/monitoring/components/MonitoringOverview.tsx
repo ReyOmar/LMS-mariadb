@@ -21,7 +21,7 @@ export function MonitoringOverview({ stats, chosenCourse }: Props) {
 
   return (
     <>
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 mb-6 sm:mb-8">
         <StatTile
           icon={<Users className="h-4 w-4" />}
           tone="primary"

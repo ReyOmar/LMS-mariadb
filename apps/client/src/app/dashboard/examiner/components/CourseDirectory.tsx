@@ -1,14 +1,13 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
-import { ArrowRight, BookOpen, Search, type LucideIcon } from 'lucide-react';
+import { ArrowRight, BookOpen, Search } from 'lucide-react';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { SearchInput } from '@/components/ui/SearchInput';
 import { matchesSearch } from '@/lib/text';
-import { PageHeading } from './PageHeading';
+import { AREA, PageHeading } from '@/components/ui/PageHeading';
 
 interface Props<T> {
-  icon: LucideIcon;
   title: string;
   description: string;
   courses: T[];
@@ -21,7 +20,6 @@ interface Props<T> {
 
 /** Primera vista de calificación y de pruebas: el resumen de todos los cursos y la rejilla para elegir uno. */
 export function CourseDirectory<T extends { courseGuid: string; title: string }>({
-  icon,
   title,
   description,
   courses,
@@ -34,7 +32,7 @@ export function CourseDirectory<T extends { courseGuid: string; title: string }>
 
   return (
     <div className="animate-in fade-in duration-700">
-      <PageHeading icon={icon} title={title} description={description} />
+      <PageHeading eyebrow={AREA.evaluation} title={title} lead={description} className="mb-6 sm:mb-8" />
 
       {courses.length === 0 ? (
         <EmptyState

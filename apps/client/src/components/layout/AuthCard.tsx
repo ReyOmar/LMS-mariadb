@@ -1,11 +1,83 @@
+'use client';
+
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, CheckCircle, type LucideIcon } from 'lucide-react';
+import { useConfig } from '@/contexts/ConfigContext';
+import { fileUrlFor } from '@/lib/api';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 
-/** Tarjeta de las pantallas de recuperación de contraseña: cabecera de color y cuerpo. */
-export function AuthCard({
+/**
+ * Marco de las pantallas de acceso (entrar, recuperar y crear la contraseña): el fondo de la sede,
+ * o los degradados de serie, y la tarjeta centrada. Es uno para las tres: el trámite se ve igual de
+ * principio a fin.
+ */
+export function AuthFrame({ children }: { children: ReactNode }) {
+  const { config } = useConfig();
+  const backgroundUrl = fileUrlFor(config?.loginBackgroundUrl);
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-muted/30 p-4 relative overflow-hidden">
+      <div className="absolute top-4 right-4 z-20">
+        <ThemeToggle />
+      </div>
+      {backgroundUrl ? (
+        <img src={backgroundUrl} alt="" className="absolute inset-0 w-full h-full object-cover z-0" />
+      ) : (
+        <>
+          <div className="absolute top-[-10%] left-[-10%] w-[40vw] h-[40vw] rounded-full bg-primary/20 blur-[100px] z-0" />
+          <div className="absolute bottom-[-10%] right-[-10%] w-[40vw] h-[40vw] rounded-full bg-secondary/30 blur-[100px] z-0" />
+        </>
+      )}
+      <div className="w-full max-w-md bg-card border border-border/50 rounded-3xl shadow-xl p-6 sm:p-8 relative z-10 backdrop-blur-sm">
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/** Encabezado de la tarjeta de acceso: el logotipo de la sede o un icono, el título y una frase. */
+export function AuthHeading({
   icon: Icon,
+  logoUrl = null,
+  title,
+  description,
+  titleId,
+  titleAs: Title = 'h1',
+}: {
+  icon?: LucideIcon;
+  /** En lugar del icono, cuando la sede tiene el suyo. */
+  logoUrl?: string | null;
+  title: string;
+  description: string;
+  titleId?: string;
+  /** Dentro de una ventana el título es `h2`: la página ya tiene el suyo. */
+  titleAs?: 'h1' | 'h2';
+}) {
+  return (
+    <div className="flex flex-col items-center text-center gap-4 mb-7">
+      {logoUrl ? (
+        <img src={logoUrl} alt="" className="max-h-20 max-w-[200px] object-contain" />
+      ) : (
+        Icon && (
+          <div className="h-14 w-14 rounded-2xl bg-primary/10 flex items-center justify-center ring-1 ring-primary/20">
+            <Icon className="h-7 w-7 text-primary" />
+          </div>
+        )
+      )}
+      <div>
+        <Title id={titleId} className="text-2xl font-bold tracking-tight">
+          {title}
+        </Title>
+        <p className="text-sm text-muted-foreground mt-2 leading-relaxed">{description}</p>
+      </div>
+    </div>
+  );
+}
+
+/** Tarjeta de las pantallas de recuperación y creación de contraseña: la misma que la de entrar. */
+export function AuthCard({
+  icon,
   title,
   subtitle,
   children,
@@ -16,21 +88,10 @@ export function AuthCard({
   children: ReactNode;
 }) {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background p-4 relative">
-      <div className="absolute top-4 right-4">
-        <ThemeToggle />
-      </div>
-      <div className="w-full max-w-md bg-card border border-border rounded-2xl shadow-xl overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-500">
-        <div className="bg-gradient-to-r from-primary to-primary/80 p-8 text-center text-primary-foreground">
-          <div className="w-16 h-16 bg-primary-foreground/10 rounded-2xl mx-auto flex items-center justify-center mb-4">
-            <Icon className="h-8 w-8" />
-          </div>
-          <h1 className="text-2xl font-bold">{title}</h1>
-          <p className="text-sm mt-2 opacity-80">{subtitle}</p>
-        </div>
-        <div className="p-6 sm:p-8">{children}</div>
-      </div>
-    </div>
+    <AuthFrame>
+      <AuthHeading icon={icon} title={title} description={subtitle} />
+      {children}
+    </AuthFrame>
   );
 }
 

@@ -36,7 +36,7 @@ export interface MenuLink {
   icon: LucideIcon;
   /** Contador que se pinta junto al rótulo (solicitudes pendientes, mensajes sin leer). */
   counter?: 'requests' | 'messages';
-  /** Otras rutas que también son de esta sección (el constructor, para las asignaciones). */
+  /** Otras rutas que también son de esta sección (el constructor, para los cursos del examinador). */
   includes?: string[];
 }
 
@@ -94,7 +94,7 @@ export const NAVIGATION: Record<Role, RoleNavigation> = {
       TODAY,
       {
         href: '/dashboard/examiner/courses',
-        label: 'Mis asignaciones',
+        label: 'Mis cursos',
         short: 'Cursos',
         icon: Presentation,
         includes: ['/dashboard/course-builder'],

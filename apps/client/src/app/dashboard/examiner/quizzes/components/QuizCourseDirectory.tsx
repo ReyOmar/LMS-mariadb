@@ -22,7 +22,6 @@ interface Props {
 export function QuizCourseDirectory({ courses, onPick }: Props) {
   return (
     <CourseDirectory
-      icon={BarChart3}
       title="Monitoreo de pruebas"
       description="Supervisa el rendimiento académico de los cuestionarios automatizados en tus cursos."
       courses={courses}
@@ -46,7 +45,7 @@ function Overview({ courses }: { courses: CourseQuizSummary[] }) {
 
   return (
     <>
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 mb-6 sm:mb-8">
         <StatTile
           icon={<FileText className="h-4 w-4" />}
           tone="blue"
